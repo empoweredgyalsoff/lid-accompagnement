@@ -1,0 +1,4 @@
+node_modules/
+base-de-donnees.json
+.env
+*.log

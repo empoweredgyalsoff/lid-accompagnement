@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Tableau KPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;--brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;--border:rgba(139,105,20,0.18);}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 3rem;}
+
+/* Header */
+.header{background:var(--kraft-deep);padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eye{font-family:'Jost',sans-serif;font-weight:200;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:4px;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--warm-white);font-style:italic;position:relative;}
+.header-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--kraft);margin-top:6px;position:relative;}
+
+/* Week selector */
+.week-selector{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;}
+.week-nav{width:32px;height:32px;border:1px solid var(--border);border-radius:2px;background:transparent;cursor:pointer;font-size:14px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.week-nav:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.week-label{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--brown);flex:1;text-align:center;}
+.week-add{padding:6px 14px;border:1px dashed var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.week-add:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+
+/* Objectif banner */
+.objectif-banner{background:var(--kraft-deep);border-radius:2px;padding:14px 18px;margin-bottom:1.25rem;position:relative;overflow:hidden;}
+.objectif-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.1) 0%,transparent 60%);}
+.obj-eye{font-family:'Jost',sans-serif;font-size:9px;font-weight:200;letter-spacing:0.22em;text-transform:uppercase;color:var(--kraft);margin-bottom:8px;position:relative;}
+.obj-row{display:flex;align-items:center;gap:12px;position:relative;}
+.obj-label{font-family:'Jost',sans-serif;font-size:11px;font-weight:300;color:var(--warm-white);flex-shrink:0;}
+.obj-input{flex:1;background:transparent;border:none;border-bottom:1px solid rgba(201,169,110,0.4);font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:var(--warm-white);outline:none;padding:2px 0;}
+.obj-input::placeholder{color:rgba(250,248,244,0.4);}
+.obj-currency{font-family:'Jost',sans-serif;font-size:11px;color:var(--kraft);flex-shrink:0;}
+.obj-progress-wrap{margin-top:12px;position:relative;}
+.obj-progress-track{height:3px;background:rgba(201,169,110,0.2);border-radius:2px;overflow:hidden;}
+.obj-progress-fill{height:100%;background:var(--kraft);border-radius:2px;transition:width 0.4s;width:0%;}
+.obj-progress-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:200;color:var(--kraft);margin-top:5px;position:relative;}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem;}
+.kpi-card{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;position:relative;}
+.kpi-card.full{grid-column:1/-1;}
+.kpi-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+.kpi-value-wrap{display:flex;align-items:baseline;gap:6px;}
+.kpi-input{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--brown);border:none;background:transparent;outline:none;width:100%;border-bottom:1px solid var(--border);padding-bottom:2px;transition:border-color 0.2s;}
+.kpi-input:focus{border-color:var(--kraft);}
+.kpi-unit{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);flex-shrink:0;}
+.kpi-delta{font-family:'Jost',sans-serif;font-size:10px;font-weight:300;margin-top:6px;display:none;}
+.kpi-delta.show{display:block;}
+.kpi-delta.up{color:var(--green);}
+.kpi-delta.down{color:var(--red);}
+.kpi-prev-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:200;color:var(--text-muted);margin-top:8px;margin-bottom:4px;letter-spacing:0.1em;}
+.kpi-prev-input{font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text-muted);border:none;background:transparent;outline:none;width:100%;border-bottom:1px dashed var(--border);padding-bottom:2px;}
+
+/* Source revenus */
+.sources-grid{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.source-row{display:flex;align-items:center;gap:8px;}
+.source-name{font-family:'Jost',sans-serif;font-size:11px;font-weight:300;color:var(--text-muted);width:120px;flex-shrink:0;}
+.source-input{flex:1;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;color:var(--brown);border:none;background:transparent;outline:none;border-bottom:1px solid var(--border);padding-bottom:2px;transition:border-color 0.2s;}
+.source-input:focus{border-color:var(--kraft);}
+.source-currency{font-family:'Jost',sans-serif;font-size:10px;color:var(--text-muted);}
+
+/* Meilleur post */
+.post-input{width:100%;font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text);border:none;background:transparent;outline:none;border-bottom:1px solid var(--border);padding-bottom:4px;margin-top:8px;transition:border-color 0.2s;}
+.post-input:focus{border-color:var(--kraft);}
+.post-hint{font-family:'Jost',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);margin-top:6px;font-style:italic;}
+
+/* Taux conversion */
+.conv-result{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--brown);margin-top:6px;}
+
+/* Save bar */
+.save-bar{display:flex;gap:8px;margin-top:1.25rem;}
+.save-btn{flex:1;padding:12px;background:var(--kraft-deep);border:none;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--warm-white);cursor:pointer;transition:background 0.2s;}
+.save-btn:hover{background:var(--kraft-dark);}
+.export-btn{padding:12px 20px;border:1px solid var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.export-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.save-confirm{display:none;text-align:center;font-family:'Jost',sans-serif;font-size:11px;color:var(--kraft-dark);margin-top:8px;font-style:italic;}
+
+/* Bilan rapide */
+.bilan{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;margin-top:1.25rem;display:none;}
+.bilan.show{display:block;animation:fadeUp 0.3s ease;}
+.bilan-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--brown);margin-bottom:12px;}
+.bilan-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-family:'Jost',sans-serif;font-size:12px;font-weight:300;}
+.bilan-row:last-child{border-bottom:none;}
+.bilan-key{color:var(--text-muted);}
+.bilan-val{color:var(--brown);font-weight:400;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <div class="header-eye">L'Indépendance Digitale</div>
+  <div class="header-title">Mon tableau de bord</div>
+  <div class="header-sub">Suivi hebdomadaire · Remplis chaque semaine · Tes données restent sauvegardées</div>
+</div>
+
+<!-- Sélecteur de semaine -->
+<div class="week-selector">
+  <button class="week-nav" onclick="prevWeek()">←</button>
+  <div class="week-label" id="week-label">Semaine 1</div>
+  <button class="week-nav" onclick="nextWeek()">→</button>
+  <button class="week-add" onclick="addWeek()">+ Nouvelle semaine</button>
+</div>
+
+<!-- Objectif du mois -->
+<div class="objectif-banner">
+  <div class="obj-eye">Objectif revenus de la semaine</div>
+  <div class="obj-row">
+    <span class="obj-label">Objectif</span>
+    <input class="obj-input" id="obj-target" type="number" placeholder="500" oninput="updateProgress()">
+    <span class="obj-currency">€</span>
+  </div>
+  <div class="obj-progress-wrap">
+    <div class="obj-progress-track"><div class="obj-progress-fill" id="obj-fill"></div></div>
+    <div class="obj-progress-label" id="obj-progress-label">Remplis tes revenus pour voir ta progression</div>
+  </div>
+</div>
+
+<!-- KPI Grid -->
+<div class="kpi-grid">
+
+  <!-- Revenus total -->
+  <div class="kpi-card full">
+    <div class="kpi-label">Revenus de la semaine</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-revenus" type="number" placeholder="0" oninput="updateProgress();updateConversion();computeDelta('revenus')">
+      <span class="kpi-unit">€</span>
+    </div>
+    <div class="kpi-delta" id="delta-revenus"></div>
+    <div class="kpi-prev-label">Semaine précédente (pour comparer)</div>
+    <input class="kpi-prev-input" id="prev-revenus" type="number" placeholder="0 €" oninput="computeDelta('revenus')">
+    <div class="kpi-label" style="margin-top:14px;">Par source de revenus</div>
+    <div class="sources-grid">
+      <div class="source-row"><span class="source-name">MRR</span><input class="source-input" type="number" placeholder="0"><span class="source-currency">€</span></div>
+      <div class="source-row"><span class="source-name">Ebooks / PLR</span><input class="source-input" type="number" placeholder="0"><span class="source-currency">€</span></div>
+      <div class="source-row"><span class="source-name">Affiliation</span><input class="source-input" type="number" placeholder="0"><span class="source-currency">€</span></div>
+      <div class="source-row"><span class="source-name">UGC / Partenariats</span><input class="source-input" type="number" placeholder="0"><span class="source-currency">€</span></div>
+      <div class="source-row"><span class="source-name">Autre</span><input class="source-input" type="number" placeholder="0"><span class="source-currency">€</span></div>
+    </div>
+  </div>
+
+  <!-- Nouveaux clients -->
+  <div class="kpi-card">
+    <div class="kpi-label">Nouveaux clients</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-nouveaux" type="number" placeholder="0" oninput="updateConversion();computeDelta('nouveaux')">
+      <span class="kpi-unit">clients</span>
+    </div>
+    <div class="kpi-delta" id="delta-nouveaux"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-nouveaux" type="number" placeholder="0" oninput="computeDelta('nouveaux')">
+  </div>
+
+  <!-- Revenus récurrents -->
+  <div class="kpi-card">
+    <div class="kpi-label">Revenus récurrents</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-recurrents" type="number" placeholder="0" oninput="computeDelta('recurrents')">
+      <span class="kpi-unit">€</span>
+    </div>
+    <div class="kpi-delta" id="delta-recurrents"></div>
+    <div class="kpi-prev-label">Semaine précédente (abonnements, paiements en plusieurs fois...)</div>
+    <input class="kpi-prev-input" id="prev-recurrents" type="number" placeholder="0" oninput="computeDelta('recurrents')">
+  </div>
+
+  <!-- Posts publiés -->
+  <div class="kpi-card">
+    <div class="kpi-label">Posts publiés</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-posts" type="number" placeholder="0" oninput="computeDelta('posts')">
+      <span class="kpi-unit">posts</span>
+    </div>
+    <div class="kpi-delta" id="delta-posts"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-posts" type="number" placeholder="0" oninput="computeDelta('posts')">
+  </div>
+
+  <!-- Abonnés -->
+  <div class="kpi-card">
+    <div class="kpi-label">Abonnés — total</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-abonnes" type="number" placeholder="0" oninput="computeDelta('abonnes')">
+      <span class="kpi-unit">abonnés</span>
+    </div>
+    <div class="kpi-delta" id="delta-abonnes"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-abonnes" type="number" placeholder="0" oninput="computeDelta('abonnes')">
+  </div>
+
+  <!-- Engagement -->
+  <div class="kpi-card">
+    <div class="kpi-label">Taux d'engagement moyen</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-engagement" type="number" step="0.1" placeholder="0" oninput="computeDelta('engagement')">
+      <span class="kpi-unit">%</span>
+    </div>
+    <div class="kpi-delta" id="delta-engagement"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-engagement" type="number" step="0.1" placeholder="0 %" oninput="computeDelta('engagement')">
+    <div class="post-hint" style="margin-top:8px;">TikTok : disponible directement dans Analytics → chaque vidéo. Instagram : (likes + commentaires + sauvegardes) ÷ abonnés × 100. Outils gratuits : Metricool ou Not Just Analytics.</div>
+  </div>
+
+  <!-- Conversations -->
+  <div class="kpi-card">
+    <div class="kpi-label">Conversations réelles</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-conversations" type="number" placeholder="0" oninput="updateConversion();computeDelta('conversations')">
+      <span class="kpi-unit">convos</span>
+    </div>
+    <div class="kpi-delta" id="delta-conversations"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-conversations" type="number" placeholder="0" oninput="computeDelta('conversations')">
+  </div>
+
+  <!-- Taux de closing -->
+  <div class="kpi-card">
+    <div class="kpi-label">Taux de closing</div>
+    <div class="conv-result" id="conv-result">—</div>
+    <div class="kpi-prev-label" style="margin-top:8px;">Calculé automatiquement (nouveaux clients ÷ conversations)</div>
+  </div>
+
+  <!-- Visites boutique -->
+  <div class="kpi-card">
+    <div class="kpi-label">Visites boutique</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-visites" type="number" placeholder="0" oninput="computeDelta('visites')">
+      <span class="kpi-unit">visites</span>
+    </div>
+    <div class="kpi-delta" id="delta-visites"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-visites" type="number" placeholder="0" oninput="computeDelta('visites')">
+  </div>
+
+  <!-- Leads / Freebies -->
+  <div class="kpi-card">
+    <div class="kpi-label">Leads / freebies téléchargés</div>
+    <div class="kpi-value-wrap">
+      <input class="kpi-input" id="kpi-leads" type="number" placeholder="0" oninput="computeDelta('leads')">
+      <span class="kpi-unit">leads</span>
+    </div>
+    <div class="kpi-delta" id="delta-leads"></div>
+    <div class="kpi-prev-label">Semaine précédente</div>
+    <input class="kpi-prev-input" id="prev-leads" type="number" placeholder="0" oninput="computeDelta('leads')">
+  </div>
+
+  <!-- Meilleur post -->
+  <div class="kpi-card full">
+    <div class="kpi-label">Meilleur post de la semaine</div>
+    <input class="post-input" type="text" placeholder="Décris le post (sujet, format, accroche)...">
+    <input class="post-input" type="number" placeholder="Nombre de vues / interactions" style="margin-top:6px;">
+    <div class="post-hint">Note ce qui a fonctionné pour le répliquer la semaine prochaine.</div>
+  </div>
+
+</div>
+
+<!-- Save bar -->
+<div class="save-bar">
+  <button class="save-btn" onclick="saveWeek()">Enregistrer la semaine</button>
+  <button class="export-btn" onclick="showBilan()">Voir le bilan</button>
+</div>
+<div class="save-confirm" id="save-confirm">✓ Semaine enregistrée !</div>
+
+<!-- Bilan rapide -->
+<div class="bilan" id="bilan">
+  <div class="bilan-title" id="bilan-title">Bilan</div>
+  <div id="bilan-rows"></div>
+</div>
+
+</div>
+
+<script>
+let currentWeek = 1;
+let totalWeeks = 1;
+const data = {};
+
+function getKey(field){ return `w${currentWeek}_${field}`; }
+
+function saveField(field, val){ data[getKey(field)] = val; }
+function loadField(field){ return data[getKey(field)] || ''; }
+
+function loadWeek(){
+  const fields = ['revenus','nouveaux','recurrents','posts','abonnes','engagement','conversations','visites','leads',
+    'prev-revenus','prev-nouveaux','prev-recurrents','prev-posts','prev-abonnes','prev-engagement','prev-conversations','prev-visites','prev-leads',
+    'obj-target'];
+  fields.forEach(f => {
+    const el = document.getElementById(f.startsWith('prev-') ? f : (f === 'obj-target' ? 'obj-target' : 'kpi-'+f));
+    if(el) el.value = loadField(f);
+  });
+  document.getElementById('week-label').textContent = 'Semaine ' + currentWeek;
+  updateProgress();
+  updateConversion();
+  ['revenus','nouveaux','recurrents','posts','abonnes','engagement','conversations','visites','leads'].forEach(f => computeDelta(f));
+  document.getElementById('bilan').classList.remove('show');
+}
+
+function saveWeek(){
+  const fields = ['revenus','nouveaux','recurrents','posts','abonnes','engagement','conversations','visites','leads',
+    'prev-revenus','prev-nouveaux','prev-recurrents','prev-posts','prev-abonnes','prev-engagement','prev-conversations','prev-visites','prev-leads',
+    'obj-target'];
+  fields.forEach(f => {
+    const el = document.getElementById(f.startsWith('prev-') ? f : (f === 'obj-target' ? 'obj-target' : 'kpi-'+f));
+    if(el) saveField(f, el.value);
+  });
+  const c = document.getElementById('save-confirm');
+  c.style.display = 'block';
+  setTimeout(() => c.style.display = 'none', 2500);
+}
+
+function prevWeek(){
+  if(currentWeek <= 1) return;
+  saveWeek();
+  currentWeek--;
+  loadWeek();
+}
+
+function nextWeek(){
+  if(currentWeek >= totalWeeks) return;
+  saveWeek();
+  currentWeek++;
+  loadWeek();
+}
+
+function addWeek(){
+  saveWeek();
+  totalWeeks++;
+  currentWeek = totalWeeks;
+  // Pré-remplir les "semaine précédente" avec les valeurs de la semaine passée
+  const prev = currentWeek - 1;
+  ['revenus','nouveaux','recurrents','posts','abonnes','engagement','conversations','visites','leads'].forEach(f => {
+    const prevVal = data[`w${prev}_${f}`] || '';
+    data[getKey('prev-'+f)] = prevVal;
+  });
+  loadWeek();
+}
+
+function updateProgress(){
+  const target = parseFloat(document.getElementById('obj-target').value) || 0;
+  const actual = parseFloat(document.getElementById('kpi-revenus').value) || 0;
+  if(target === 0){ document.getElementById('obj-progress-label').textContent = 'Renseigne ton objectif pour voir ta progression'; document.getElementById('obj-fill').style.width = '0%'; return; }
+  const pct = Math.min(Math.round(actual / target * 100), 100);
+  document.getElementById('obj-fill').style.width = pct + '%';
+  document.getElementById('obj-progress-label').textContent = actual + '€ sur ' + target + '€ — ' + pct + '% de l\'objectif atteint';
+}
+
+function updateConversion(){
+  const nouveaux = parseFloat(document.getElementById('kpi-nouveaux').value) || 0;
+  const convos = parseFloat(document.getElementById('kpi-conversations').value) || 0;
+  const el = document.getElementById('conv-result');
+  if(convos === 0){ el.textContent = '—'; return; }
+  const conv = (nouveaux / convos * 100).toFixed(1);
+  el.textContent = conv + '%';
+}
+
+function computeDelta(field){
+  const curr = parseFloat(document.getElementById('kpi-'+field).value) || 0;
+  const prev = parseFloat(document.getElementById('prev-'+field).value) || 0;
+  const el = document.getElementById('delta-'+field);
+  if(!el || prev === 0){ if(el) el.classList.remove('show'); return; }
+  const diff = curr - prev;
+  const pct = Math.round(diff / prev * 100);
+  el.classList.add('show');
+  if(diff > 0){ el.className = 'kpi-delta show up'; el.textContent = '↑ +' + (field === 'revenus' ? diff + '€' : (field === 'engagement' ? diff.toFixed(1) + '%' : diff)) + ' vs semaine précédente (' + (pct > 0 ? '+' : '') + pct + '%)'; }
+  else if(diff < 0){ el.className = 'kpi-delta show down'; el.textContent = '↓ ' + (field === 'revenus' ? diff + '€' : (field === 'engagement' ? diff.toFixed(1) + '%' : diff)) + ' vs semaine précédente (' + pct + '%)'; }
+  else { el.className = 'kpi-delta show'; el.textContent = '→ Stable vs semaine précédente'; el.style.color = 'var(--text-muted)'; }
+}
+
+function showBilan(){
+  const revenus = parseFloat(document.getElementById('kpi-revenus').value) || 0;
+  const target = parseFloat(document.getElementById('obj-target').value) || 0;
+  const nouveaux = parseFloat(document.getElementById('kpi-nouveaux').value) || 0; = parseFloat(document.getElementById('kpi-nouveaux').value) || 0;
+  const recurrents = parseFloat(document.getElementById('kpi-recurrents').value) || 0;
+  const posts = parseFloat(document.getElementById('kpi-posts').value) || 0;
+  const abonnes = parseFloat(document.getElementById('kpi-abonnes').value) || 0;
+  const engagement = parseFloat(document.getElementById('kpi-engagement').value) || 0;
+  const convos = parseFloat(document.getElementById('kpi-conversations').value) || 0;
+  const visites = parseFloat(document.getElementById('kpi-visites').value) || 0;
+  const leads = parseFloat(document.getElementById('kpi-leads').value) || 0;
+  const conv = convos > 0 ? (nouveaux / convos * 100).toFixed(1) : '—';
+  const pct = target > 0 ? Math.round(revenus / target * 100) : null;
+
+  const rows = [
+    {k:'Revenus totaux', v: revenus + ' €' + (pct !== null ? ' (' + pct + '% de l\'objectif)' : '')},
+    {k:'Dont revenus récurrents', v: recurrents + ' €'},
+    {k:'Nouveaux clients', v: nouveaux + ' client' + (nouveaux > 1 ? 's' : '')},
+    {k:'Posts publiés', v: posts + ' post' + (posts > 1 ? 's' : '')},
+    {k:'Abonnés', v: abonnes},
+    {k:'Taux d\'engagement', v: engagement + ' %'},
+    {k:'Conversations réelles', v: convos},
+    {k:'Taux de closing', v: conv + (conv !== '—' ? ' %' : '')},
+    {k:'Visites boutique', v: visites},
+    {k:'Leads générés', v: leads},
+  ];
+
+  document.getElementById('bilan-title').textContent = 'Bilan — Semaine ' + currentWeek;
+  document.getElementById('bilan-rows').innerHTML = rows.map(r =>
+    `<div class="bilan-row"><span class="bilan-key">${r.k}</span><span class="bilan-val">${r.v}</span></div>`
+  ).join('');
+  document.getElementById('bilan').classList.add('show');
+  document.getElementById('bilan').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+loadWeek();
+</script>
+<script src="/auth.js"></script>
+<script>
+// ── Intégration LID Auth — Tableau KPI ──────────────────────────────────────
+LID.init('L5_tableau_kpi', {
+  onLoad: function (saved) {
+    if (!saved) return;
+    // Restaure l'objet data complet
+    if (saved.data) Object.assign(data, saved.data);
+    if (saved.totalWeeks) totalWeeks = saved.totalWeeks;
+    if (saved.currentWeek) currentWeek = saved.currentWeek;
+    loadWeek();
+  }
+});
+
+// Intercepte saveWeek pour synchroniser avec le backend
+var _saveWeekOrig = saveWeek;
+saveWeek = function () {
+  _saveWeekOrig();
+  LID.save({ data: data, currentWeek: currentWeek, totalWeeks: totalWeeks });
+};
+
+// Sauvegarde automatique à chaque modification d'un champ KPI
+document.querySelectorAll('.kpi-input, .kpi-prev-input, .obj-input').forEach(function (el) {
+  el.addEventListener('change', function () {
+    // Met à jour data en mémoire avant de sauvegarder
+    var fields = ['revenus','nouveaux','recurrents','posts','abonnes','engagement',
+                  'conversations','visites','leads','obj-target',
+                  'prev-revenus','prev-nouveaux','prev-recurrents','prev-posts',
+                  'prev-abonnes','prev-engagement','prev-conversations','prev-visites','prev-leads'];
+    fields.forEach(function (f) {
+      var elId = f.startsWith('prev-') ? f : (f === 'obj-target' ? 'obj-target' : 'kpi-' + f);
+      var domEl = document.getElementById(elId);
+      if (domEl) data['w' + currentWeek + '_' + f] = domEl.value;
+    });
+    LID.save({ data: data, currentWeek: currentWeek, totalWeeks: totalWeeks });
+  });
+});
+</script>
+</body>
+</html>

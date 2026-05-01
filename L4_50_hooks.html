@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — 50 Hooks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;--brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;--border:rgba(139,105,20,0.18);}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 3rem;}
+.header{background:var(--kraft-deep);padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eye{font-family:'Jost',sans-serif;font-weight:200;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:4px;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--warm-white);font-style:italic;position:relative;}
+.header-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--kraft);margin-top:6px;position:relative;}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem;}
+.filter-btn{padding:6px 14px;border:1px solid var(--border);border-radius:1px;font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;background:transparent;}
+.filter-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.filter-btn.active{background:var(--kraft-deep);border-color:var(--kraft-deep);color:var(--warm-white);}
+.format-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem;}
+.format-btn{padding:5px 12px;border:1px solid var(--border);border-radius:1px;font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;background:transparent;}
+.format-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.format-btn.active{background:var(--sand);border-color:var(--kraft);color:var(--kraft-deep);}
+.counter{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);margin-bottom:1rem;letter-spacing:0.06em;}
+.hooks-grid{display:flex;flex-direction:column;gap:8px;}
+.hook-card{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;position:relative;transition:border-color 0.2s;cursor:pointer;}
+.hook-card:hover{border-color:rgba(139,105,20,0.35);}
+.hook-card.copied{border-color:var(--kraft);background:var(--cream);}
+.hook-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:0;transition:background 0.2s;}
+.hook-card[data-type="curiosite"]::before{background:#c9a96e;}
+.hook-card[data-type="transformation"]::before{background:#8b6914;}
+.hook-card[data-type="mythe"]::before{background:#5c4510;}
+.hook-card[data-type="question"]::before{background:#a07840;}
+.hook-card[data-type="miroir"]::before{background:#d4b896;}
+.hook-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.hook-num{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:var(--sand);line-height:1;flex-shrink:0;width:28px;}
+.hook-badges{display:flex;gap:5px;flex-wrap:wrap;}
+.badge{padding:2px 8px;border-radius:1px;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;}
+.badge-type{background:#f0e8d8;color:#8b6914;}
+.badge-format{background:#e8e0d4;color:#5c4510;}
+.hook-text{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--brown);line-height:1.5;}
+.hook-copy{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);opacity:0;transition:opacity 0.2s;}
+.hook-card:hover .hook-copy{opacity:1;}
+.hook-card.copied .hook-copy{opacity:1;color:var(--kraft-dark);}
+.copy-all-btn{width:100%;margin-top:1.25rem;padding:12px;border:1px solid var(--kraft);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--kraft-dark);cursor:pointer;transition:all 0.2s;}
+.copy-all-btn:hover{background:var(--kraft-deep);color:var(--warm-white);border-color:var(--kraft-deep);}
+.copy-all-confirm{display:none;text-align:center;font-family:'Jost',sans-serif;font-size:11px;color:var(--kraft-dark);margin-top:8px;font-style:italic;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.hook-card{animation:fadeUp 0.2s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <div class="header-eye">L'Indépendance Digitale</div>
+  <div class="header-title">50 hooks prêts à utiliser</div>
+  <div class="header-sub">Revenus digitaux · Clique sur un hook pour le copier</div>
+</div>
+
+<div class="filters" id="type-filters">
+  <button class="filter-btn active" onclick="setTypeFilter('all',this)">Tous</button>
+  <button class="filter-btn" onclick="setTypeFilter('curiosite',this)">Curiosité</button>
+  <button class="filter-btn" onclick="setTypeFilter('transformation',this)">Transformation</button>
+  <button class="filter-btn" onclick="setTypeFilter('mythe',this)">Mythe</button>
+  <button class="filter-btn" onclick="setTypeFilter('question',this)">Question</button>
+  <button class="filter-btn" onclick="setTypeFilter('miroir',this)">Miroir</button>
+</div>
+
+<div class="format-filters" id="format-filters">
+  <button class="format-btn active" onclick="setFormatFilter('all',this)">Tous formats</button>
+  <button class="format-btn" onclick="setFormatFilter('caption',this)">Caption</button>
+  <button class="format-btn" onclick="setFormatFilter('facecam',this)">Facecam</button>
+  <button class="format-btn" onclick="setFormatFilter('courte',this)">Vidéo courte</button>
+</div>
+
+<div class="counter" id="counter">50 hooks affichés</div>
+<div class="hooks-grid" id="hooks-grid"></div>
+<button class="copy-all-btn" onclick="copyAll()">Copier tous les hooks visibles</button>
+<div class="copy-all-confirm" id="copy-all-confirm">✓ Hooks copiés !</div>
+</div>
+
+<script>
+const hooks = [
+  // CURIOSITÉ / MYSTÈRE (10)
+  {n:1,type:'curiosite',format:'caption',text:"Ce que personne ne te dit sur les revenus digitaux — et que j'aurais aimé savoir bien plus tôt."},
+  {n:2,type:'curiosite',format:'facecam',text:"J'ai découvert quelque chose il y a 6 mois qui a complètement changé ma façon de gagner de l'argent."},
+  {n:3,type:'curiosite',format:'courte',text:"Le secret que les créatrices qui gagnent bien en ligne ne partagent jamais."},
+  {n:4,type:'curiosite',format:'caption',text:"Il y a une raison pour laquelle certaines personnes font des ventes sans avoir des milliers d'abonnés. La voilà."},
+  {n:5,type:'curiosite',format:'facecam',text:"Je vais te dire quelque chose que la plupart des coachs en ligne ne veulent pas que tu saches."},
+  {n:6,type:'curiosite',format:'courte',text:"Ce que j'ai fait différemment des autres pour générer mes premiers revenus en ligne."},
+  {n:7,type:'curiosite',format:'caption',text:"Pourquoi tu n'as pas encore de revenus digitaux — et ce n'est pas ce que tu crois."},
+  {n:8,type:'curiosite',format:'facecam',text:"La vraie raison pour laquelle la plupart des gens abandonnent avant de faire leur première vente."},
+  {n:9,type:'curiosite',format:'courte',text:"Ce que j'aurais fait différemment si je recommençais de zéro aujourd'hui."},
+  {n:10,type:'curiosite',format:'caption',text:"On te vend du rêve. Voilà la réalité des revenus digitaux — la vraie, pas la version Instagram."},
+
+  // TRANSFORMATION / AVANT-APRÈS (10)
+  {n:11,type:'transformation',format:'facecam',text:"Il y a un an je regardais les autres faire des ventes en me demandant pourquoi pas moi. Aujourd'hui c'est moi."},
+  {n:12,type:'transformation',format:'caption',text:"De 0€ en ligne à mes premiers revenus récurrents — voilà exactement ce qui a changé."},
+  {n:13,type:'transformation',format:'courte',text:"Avant : j'attendais le bon moment. Après : je comprends qu'il n'existe pas."},
+  {n:14,type:'transformation',format:'facecam',text:"Je me souviens exactement du jour où j'ai réalisé que je pouvais vivre autrement. Ce jour-là tout a changé."},
+  {n:15,type:'transformation',format:'caption',text:"Il y a 6 mois j'avais un CDI que je n'aimais pas. Aujourd'hui j'ai une source de revenus que j'ai construite moi-même."},
+  {n:16,type:'transformation',format:'courte',text:"Ce que le digital m'a donné que mon ancien boulot ne m'aurait jamais donné."},
+  {n:17,type:'transformation',format:'facecam',text:"Je ne cherche plus à avoir le temps de vivre. J'ai enfin construit une vie qui me laisse du temps."},
+  {n:18,type:'transformation',format:'caption',text:"Avant je comptais chaque euro à la fin du mois. Je t'explique ce que j'ai fait pour que ça change."},
+  {n:19,type:'transformation',format:'courte',text:"Ce que j'ai arrêté de faire dès que j'ai compris comment fonctionnaient vraiment les revenus en ligne."},
+  {n:20,type:'transformation',format:'facecam',text:"La différence entre la version de moi il y a un an et aujourd'hui ? Une seule décision."},
+
+  // MYTHE À DÉCONSTRUIRE (10)
+  {n:21,type:'mythe',format:'caption',text:"Non, tu n'as pas besoin de 10 000 abonnés pour faire des ventes en ligne. Voilà la preuve."},
+  {n:22,type:'mythe',format:'facecam',text:"Stop. Tu n'as pas besoin d'être experte pour vendre une formation en ligne."},
+  {n:23,type:'mythe',format:'courte',text:"Le plus grand mensonge sur les revenus digitaux : il faut beaucoup de temps."},
+  {n:24,type:'mythe',format:'caption',text:"Les revenus passifs n'existent pas vraiment — mais ce qui existe, c'est bien mieux."},
+  {n:25,type:'mythe',format:'facecam',text:"On t'a dit que tu avais besoin d'un site, d'un logo et d'une newsletter pour te lancer. C'est faux."},
+  {n:26,type:'mythe',format:'courte',text:"Non, les revenus digitaux ce n'est pas réservé à ceux qui sont déjà connus."},
+  {n:27,type:'mythe',format:'caption',text:"'Je ne suis pas assez légitime pour vendre quelque chose en ligne.' — Déconstruisons ça."},
+  {n:28,type:'mythe',format:'facecam',text:"Ce qu'on appelle 'aura' ou 'charisme' en ligne, ça ne s'invente pas. Mais ça s'apprend."},
+  {n:29,type:'mythe',format:'courte',text:"Tu penses qu'il faut être très visible pour faire des ventes. Voilà pourquoi tu as tort."},
+  {n:30,type:'mythe',format:'caption',text:"Le business en ligne n'est pas plus risqué que de rester dans un job qui ne te rend pas heureuse."},
+
+  // QUESTION PROVOCATRICE (10)
+  {n:31,type:'question',format:'caption',text:"Combien de temps tu vas encore attendre avant de décider que tu mérites mieux ?"},
+  {n:32,type:'question',format:'facecam',text:"Est-ce que tu t'es déjà demandé pourquoi certaines personnes font des ventes en ligne et pas toi ?"},
+  {n:33,type:'question',format:'courte',text:"Et si le problème ce n'était pas le manque de temps, mais le manque de méthode ?"},
+  {n:34,type:'question',format:'caption',text:"Tu passes combien d'heures par semaine à une chose qui ne te rapproche pas de ta liberté financière ?"},
+  {n:35,type:'question',format:'facecam',text:"Pourquoi est-ce qu'on accepte de travailler pour quelqu'un d'autre sans jamais se demander si on pourrait travailler pour soi ?"},
+  {n:36,type:'question',format:'courte',text:"Et si tu pouvais gagner ta vie autrement — est-ce que tu saurais par où commencer ?"},
+  {n:37,type:'question',format:'caption',text:"Tu te souviens de la dernière fois où tu as fait quelque chose juste pour toi — pas pour un patron, pas pour ta famille ?"},
+  {n:38,type:'question',format:'facecam',text:"Qu'est-ce qui se passerait si dans 6 mois tu avais une source de revenus qui tourne sans toi ?"},
+  {n:39,type:'question',format:'courte',text:"À quel moment tu t'es dit que l'indépendance financière c'était pour les autres ?"},
+  {n:40,type:'question',format:'caption',text:"Si l'argent n'était pas un problème, est-ce que tu ferais encore ce que tu fais aujourd'hui ?"},
+
+  // IDENTIFICATION / MIROIR (10)
+  {n:41,type:'miroir',format:'facecam',text:"Si tu regardes les autres réussir en ligne en te demandant pourquoi pas toi — cette vidéo est pour toi."},
+  {n:42,type:'miroir',format:'caption',text:"Tu es fatiguée de ton boulot mais tu ne sais pas comment faire autrement. Je t'entends."},
+  {n:43,type:'miroir',format:'courte',text:"Pour celles qui ont l'impression d'être coincées dans une vie qui n'est pas vraiment la leur."},
+  {n:44,type:'miroir',format:'facecam',text:"Si tu scrolles Instagram en regardant des gens vivre librement en te disant 'j'aimerais' — lis la suite."},
+  {n:45,type:'miroir',format:'caption',text:"Tu mérites une vie que tu n'as pas besoin de fuir le week-end. Et c'est possible."},
+  {n:46,type:'miroir',format:'courte',text:"Pour toutes celles qui ont dit 'un jour je me lancerai' depuis trop longtemps."},
+  {n:47,type:'miroir',format:'facecam',text:"Si tu t'es déjà dit que tu aimerais gagner de l'argent autrement mais que tu ne sais pas comment — je suis là."},
+  {n:48,type:'miroir',format:'caption',text:"Il y a une version de toi qui a décidé d'arrêter d'attendre. Cette version existe. Elle commence maintenant."},
+  {n:49,type:'miroir',format:'courte',text:"Celle qui hésite encore à se lancer — c'est pour elle que je fais ce contenu."},
+  {n:50,type:'miroir',format:'caption',text:"Tu n'es pas en retard. Tu es exactement là où tu dois être pour commencer."},
+];
+
+const typeLabels={curiosite:'Curiosité',transformation:'Transformation',mythe:'Mythe',question:'Question',miroir:'Miroir'};
+const formatLabels={caption:'Caption',facecam:'Facecam',courte:'Vidéo courte'};
+let typeFilter='all';
+let formatFilter='all';
+
+function setTypeFilter(t,el){
+  typeFilter=t;
+  document.querySelectorAll('#type-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function setFormatFilter(f,el){
+  formatFilter=f;
+  document.querySelectorAll('#format-filters .format-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render(){
+  const filtered=hooks.filter(h=>{
+    const tOk=typeFilter==='all'||h.type===typeFilter;
+    const fOk=formatFilter==='all'||h.format===formatFilter;
+    return tOk&&fOk;
+  });
+  document.getElementById('counter').textContent=filtered.length+' hook'+(filtered.length>1?'s':'')+' affichés';
+  const grid=document.getElementById('hooks-grid');
+  grid.innerHTML='';
+  filtered.forEach(h=>{
+    const card=document.createElement('div');
+    card.className='hook-card';
+    card.dataset.type=h.type;
+    card.innerHTML=`
+      <div class="hook-top">
+        <div class="hook-num">0${h.n<10?'0'+h.n:h.n}</div>
+        <div class="hook-badges">
+          <span class="badge badge-type">${typeLabels[h.type]}</span>
+          <span class="badge badge-format">${formatLabels[h.format]}</span>
+        </div>
+      </div>
+      <div class="hook-text">${h.text}</div>
+      <div class="hook-copy" id="copy-${h.n}">Copier</div>`;
+    card.onclick=()=>copyHook(h,card);
+    grid.appendChild(card);
+  });
+}
+
+function copyHook(h,card){
+  navigator.clipboard.writeText(h.text).then(()=>{
+    card.classList.add('copied');
+    card.querySelector('.hook-copy').textContent='✓ Copié';
+    setTimeout(()=>{card.classList.remove('copied');card.querySelector('.hook-copy').textContent='Copier';},2000);
+  });
+}
+
+function copyAll(){
+  const filtered=hooks.filter(h=>{
+    const tOk=typeFilter==='all'||h.type===typeFilter;
+    const fOk=formatFilter==='all'||h.format===formatFilter;
+    return tOk&&fOk;
+  });
+  const txt=filtered.map(h=>`[${typeLabels[h.type]} · ${formatLabels[h.format]}]\n${h.text}`).join('\n\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const c=document.getElementById('copy-all-confirm');
+    c.style.display='block';
+    setTimeout(()=>c.style.display='none',3000);
+  });
+}
+
+render();
+</script>
+<script src="/auth.js"></script>
+<script>
+// ── Intégration LID Auth — 50 Hooks ─────────────────────────────────────────
+// Page de référence : auth requise, pas de progression à sauvegarder
+LID.init('L4_50_hooks');
+</script>
+</body>
+</html>

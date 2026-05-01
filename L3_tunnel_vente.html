@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Ton tunnel de vente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;--brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;--border:rgba(139,105,20,0.18);}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 3rem;}
+.header{background:var(--kraft-deep);padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eye{font-family:'Jost',sans-serif;font-weight:200;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:4px;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--warm-white);font-style:italic;position:relative;}
+.header-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--kraft);margin-top:6px;position:relative;letter-spacing:0.05em;}
+.progress-wrap{margin-bottom:1.5rem;}
+.progress-track{height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:6px;}
+.progress-fill{height:100%;background:var(--kraft);border-radius:2px;transition:width 0.4s;}
+.progress-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.1em;color:var(--text-muted);display:flex;justify-content:space-between;}
+.step{display:none;}
+.step.active{display:block;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.step-num{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--sand);line-height:1;margin-bottom:4px;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--brown);margin-bottom:6px;}
+.step-hint{font-family:'Jost',sans-serif;font-size:12px;font-weight:200;color:var(--text-muted);margin-bottom:16px;line-height:1.6;}
+input[type=text],textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--text);outline:none;transition:border-color 0.2s;resize:vertical;}
+input[type=text]:focus,textarea:focus{border-color:var(--kraft);}
+textarea{min-height:80px;}
+label.field-label{display:block;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;color:var(--kraft-dark);margin-bottom:6px;margin-top:14px;}
+label.field-label:first-child{margin-top:0;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.pill{padding:6px 14px;border:1px solid var(--border);border-radius:1px;font-family:'Jost',sans-serif;font-size:11px;font-weight:300;letter-spacing:0.08em;color:var(--text-muted);cursor:pointer;transition:all 0.2s;user-select:none;}
+.pill:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.pill.selected{background:var(--kraft-deep);border-color:var(--kraft-deep);color:var(--warm-white);}
+.bullets-wrap{display:flex;flex-direction:column;gap:6px;}
+.bullet-row{display:flex;align-items:center;gap:8px;}
+.bullet-dot{width:6px;height:6px;border-radius:50%;background:var(--kraft);flex-shrink:0;}
+.bullet-row input{flex:1;}
+.add-bullet{margin-top:6px;padding:8px 16px;border:1px dashed var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;width:100%;}
+.add-bullet:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.toggle-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.toggle-label{font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text-muted);}
+.toggle{position:relative;width:36px;height:20px;cursor:pointer;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;background:var(--border);border-radius:10px;transition:background 0.2s;}
+.toggle input:checked+.toggle-track{background:var(--kraft-dark);}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;background:white;border-radius:50%;transition:transform 0.2s;pointer-events:none;}
+.toggle input:checked~.toggle-thumb{transform:translateX(16px);}
+.freebie-fields{display:none;}
+.freebie-fields.show{display:block;animation:fadeUp 0.2s ease;}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;}
+.btn{padding:10px 24px;border-radius:1px;font-family:'Jost',sans-serif;font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.btn-back{background:transparent;border:1px solid var(--border);color:var(--text-muted);}
+.btn-back:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.btn-next{background:var(--kraft-deep);border:1px solid var(--kraft-deep);color:var(--warm-white);}
+.btn-next:hover{background:var(--kraft-dark);}
+.btn-generate{background:var(--kraft-deep);border:1px solid var(--kraft-deep);color:var(--warm-white);padding:12px 28px;}
+.btn-generate:hover{background:var(--kraft-dark);}
+.recap{display:none;animation:fadeUp 0.3s ease;}
+.recap.show{display:block;}
+.preview-card{background:var(--warm-white);border:1px solid var(--border);border-radius:2px;padding:1.5rem;margin-bottom:1.25rem;}
+.preview-eye{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;color:var(--kraft-dark);margin-bottom:14px;}
+.preview-titre{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--brown);margin-bottom:10px;line-height:1.3;}
+.preview-accroche{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;font-style:italic;color:var(--text-muted);margin-bottom:16px;line-height:1.7;border-left:2px solid var(--kraft);padding-left:14px;}
+.preview-bullets{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.preview-bullets li{display:flex;align-items:flex-start;gap:10px;font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--text);line-height:1.5;}
+.preview-bullets li::before{content:'◇';color:var(--kraft);flex-shrink:0;margin-top:2px;}
+.preview-freebie{margin-top:14px;padding:12px 14px;background:var(--cream);border-radius:2px;font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text-muted);border:1px dashed var(--kraft);}
+.preview-freebie strong{font-weight:500;color:var(--brown);}
+.recap-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;}
+.recap-block{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;position:relative;}
+.recap-block::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--kraft);}
+.recap-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;color:var(--kraft-dark);margin-bottom:5px;}
+.recap-value{font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--text);line-height:1.7;}
+.copy-btn{width:100%;margin-top:8px;padding:12px;border:1px solid var(--kraft);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--kraft-dark);cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{background:var(--kraft-deep);color:var(--warm-white);border-color:var(--kraft-deep);}
+.copy-confirm{display:none;text-align:center;font-family:'Jost',sans-serif;font-size:11px;color:var(--kraft-dark);margin-top:8px;font-style:italic;}
+.reset-btn{width:100%;margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.reset-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <div class="header-eye">L'Indépendance Digitale</div>
+  <div class="header-title">Ton tunnel de vente</div>
+  <div class="header-sub">Une étape à la fois — ton tunnel prend forme</div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+  <div class="progress-label"><span id="plabel">Étape 1 sur 4</span><span id="ppct">0%</span></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+  <div class="step-num">01</div>
+  <div class="step-title">Ton offre</div>
+  <div class="step-hint">Commence par l'essentiel — ce que tu vends et comment.</div>
+  <label class="field-label">Quel est le nom de ton offre ?</label>
+  <input type="text" id="offre-nom" placeholder="ex : L'Indépendance Digitale — Formation MRR">
+  <label class="field-label">Décris ton offre en 1 à 2 phrases</label>
+  <textarea id="offre-desc" placeholder="ex : La formation complète pour créer tes revenus digitaux depuis zéro, à ton rythme, sans audience ni expertise particulière"></textarea>
+  <label class="field-label">Sur quelle plateforme tu vends ?</label>
+  <div class="pills" id="pills-plateforme">
+    <span class="pill" onclick="togglePill(this,'plateforme')">Stan Store</span>
+    <span class="pill" onclick="togglePill(this,'plateforme')">Systeme.io</span>
+    <span class="pill" onclick="togglePill(this,'plateforme')">Beacons</span>
+    <span class="pill" onclick="togglePill(this,'plateforme')">Autre</span>
+  </div>
+  <input type="text" id="plateforme-autre" placeholder="Précise ta plateforme" style="margin-top:8px;display:none;">
+  <div class="nav"><div></div><button class="btn btn-next" onclick="nextStep(1)">Suivant →</button></div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+  <div class="step-num">02</div>
+  <div class="step-title">Titre & accroche</div>
+  <div class="step-hint">C'est la première chose que ton client voit. Ça doit lui faire l'effet d'un miroir — elle se reconnaît immédiatement.</div>
+  <label class="field-label">Le titre de ta page de vente</label>
+  <input type="text" id="pv-titre" placeholder="ex : Tu mérites une vie que tu n'as pas besoin de fuir.">
+  <label class="field-label">L'accroche — la phrase qui donne envie de lire la suite</label>
+  <textarea id="pv-accroche" placeholder="ex : Et si tu pouvais créer tes propres revenus en ligne, depuis chez toi, en partant exactement de là où tu en es aujourd'hui ?" style="min-height:70px;"></textarea>
+  <div class="nav">
+    <button class="btn btn-back" onclick="prevStep(2)">← Retour</button>
+    <button class="btn btn-next" onclick="nextStep(2)">Suivant →</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+  <div class="step-num">03</div>
+  <div class="step-title">Ce que l'élève obtient</div>
+  <div class="step-hint">Liste les bénéfices concrets — pas les modules, les résultats. Ce qu'elle repart avec, ce que ça change dans sa vie.</div>
+  <label class="field-label">Bullet points (3 à 6 idéalement)</label>
+  <div class="bullets-wrap" id="bullets-wrap">
+    <div class="bullet-row"><div class="bullet-dot"></div><input type="text" placeholder="ex : Une méthode complète pour créer et vendre ta formation, même en partant de zéro"></div>
+    <div class="bullet-row"><div class="bullet-dot"></div><input type="text" placeholder="ex : Un accompagnement personnalisé de 6 semaines avec audit de profil inclus"></div>
+    <div class="bullet-row"><div class="bullet-dot"></div><input type="text" placeholder="ex : Accès à vie à tous les modules + futures mises à jour"></div>
+  </div>
+  <button class="add-bullet" onclick="addBullet()">+ Ajouter un point</button>
+  <div class="nav">
+    <button class="btn btn-back" onclick="prevStep(3)">← Retour</button>
+    <button class="btn btn-next" onclick="nextStep(3)">Suivant →</button>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="step4">
+  <div class="step-num">04</div>
+  <div class="step-title">Freebie</div>
+  <div class="step-hint">Un freebie attire des prospects avant qu'ils achètent. C'est optionnel — mais très efficace pour construire une liste et créer de la confiance.</div>
+  <div class="toggle-wrap">
+    <label class="toggle">
+      <input type="checkbox" id="freebie-toggle" onchange="toggleFreebie()">
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+    <span class="toggle-label">J'intègre un freebie à mon tunnel</span>
+  </div>
+  <div class="freebie-fields" id="freebie-fields">
+    <label class="field-label">Nom du freebie</label>
+    <input type="text" id="freebie-nom" placeholder="ex : Les 5 niches qui cartonnent en ce moment">
+    <label class="field-label">Ce qu'il apporte concrètement</label>
+    <textarea id="freebie-desc" placeholder="ex : Un PDF de 10 pages avec les niches les plus rentables, comment choisir la tienne et par où commencer" style="min-height:60px;"></textarea>
+  </div>
+  <div class="nav">
+    <button class="btn btn-back" onclick="prevStep(4)">← Retour</button>
+    <button class="btn btn-generate" onclick="generateRecap()">Générer mon tunnel →</button>
+  </div>
+</div>
+
+<!-- RECAP -->
+<div class="recap" id="recap">
+  <div class="preview-card">
+    <div class="preview-eye">Aperçu — ta page de vente</div>
+    <div class="preview-titre" id="prev-titre"></div>
+    <div class="preview-accroche" id="prev-accroche"></div>
+    <ul class="preview-bullets" id="prev-bullets"></ul>
+    <div class="preview-freebie" id="prev-freebie" style="display:none;"></div>
+  </div>
+  <div class="recap-grid" id="recap-grid"></div>
+  <button class="copy-btn" onclick="copyTunnel()">Copier mon tunnel complet</button>
+  <div class="copy-confirm" id="cc">✓ Tunnel copié !</div>
+  <button class="reset-btn" onclick="resetForm()">Recommencer</button>
+</div>
+
+</div>
+<script>
+let current=1;const total=4;
+const sp={plateforme:null};
+
+function togglePill(el,g){
+  document.querySelectorAll('#pills-'+g+' .pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');sp[g]=el.textContent;
+  if(g==='plateforme') document.getElementById('plateforme-autre').style.display=el.textContent==='Autre'?'block':'none';
+}
+function updateProgress(s){const pct=Math.round((s-1)/total*100);document.getElementById('pfill').style.width=pct+'%';document.getElementById('plabel').textContent='Étape '+s+' sur '+total;document.getElementById('ppct').textContent=pct+'%';}
+function nextStep(f){document.getElementById('step'+f).classList.remove('active');current=f+1;if(current<=total){document.getElementById('step'+current).classList.add('active');updateProgress(current);}window.scrollTo(0,0);}
+function prevStep(f){document.getElementById('step'+f).classList.remove('active');current=f-1;document.getElementById('step'+current).classList.add('active');updateProgress(current);window.scrollTo(0,0);}
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function toggleFreebie(){document.getElementById('freebie-fields').classList.toggle('show',document.getElementById('freebie-toggle').checked);}
+function addBullet(){const wrap=document.getElementById('bullets-wrap');const row=document.createElement('div');row.className='bullet-row';row.innerHTML='<div class="bullet-dot"></div><input type="text" placeholder="ex : Un autre bénéfice concret...">';wrap.appendChild(row);}
+function getBullets(){return Array.from(document.querySelectorAll('#bullets-wrap input')).map(i=>i.value.trim()).filter(Boolean);}
+
+function generateRecap(){
+  document.getElementById('step4').classList.remove('active');
+  document.getElementById('pfill').style.width='100%';
+  document.getElementById('plabel').textContent='Tunnel complété';
+  document.getElementById('ppct').textContent='100%';
+
+  const plateforme=sp.plateforme==='Autre'?v('plateforme-autre'):(sp.plateforme||'');
+  const titre=v('pv-titre');
+  const accroche=v('pv-accroche');
+  const bullets=getBullets();
+  const freebieOn=document.getElementById('freebie-toggle').checked;
+  const freebieNom=v('freebie-nom');
+  const freebieDesc=v('freebie-desc');
+
+  document.getElementById('prev-titre').textContent=titre||'—';
+  document.getElementById('prev-accroche').textContent=accroche||'';
+  document.getElementById('prev-bullets').innerHTML=bullets.map(b=>`<li>${b}</li>`).join('');
+  const fEl=document.getElementById('prev-freebie');
+  if(freebieOn&&freebieNom){fEl.style.display='block';fEl.innerHTML=`🎁 <strong>Bonus gratuit :</strong> ${freebieNom}${freebieDesc?' — '+freebieDesc:''}`;}
+  else fEl.style.display='none';
+
+  const sections=[
+    {label:'Offre',value:[v('offre-nom')?'Nom : '+v('offre-nom'):'',v('offre-desc')?'Description : '+v('offre-desc'):'',plateforme?'Plateforme : '+plateforme:''].filter(Boolean).join('\n')},
+    {label:'Titre',value:titre},
+    {label:'Accroche',value:accroche},
+    {label:'Ce que l\'élève obtient',value:bullets.map(b=>'• '+b).join('\n')},
+    freebieOn&&freebieNom?{label:'Freebie',value:[freebieNom,freebieDesc?'→ '+freebieDesc:''].filter(Boolean).join('\n')}:null,
+  ].filter(Boolean);
+
+  const grid=document.getElementById('recap-grid');grid.innerHTML='';
+  sections.forEach(s=>{if(!s.value)return;const b=document.createElement('div');b.className='recap-block';b.innerHTML='<div class="recap-label">'+s.label+'</div><div class="recap-value">'+s.value.replace(/\n/g,'<br>')+'</div>';grid.appendChild(b);});
+  document.getElementById('recap').classList.add('show');
+  window.scrollTo(0,0);
+}
+
+function copyTunnel(){
+  const plateforme=sp.plateforme==='Autre'?v('plateforme-autre'):(sp.plateforme||'');
+  const freebieOn=document.getElementById('freebie-toggle').checked;
+  let txt='— MON TUNNEL DE VENTE —\n\n';
+  txt+='OFFRE\n';
+  if(v('offre-nom'))txt+='Nom : '+v('offre-nom')+'\n';
+  if(v('offre-desc'))txt+='Description : '+v('offre-desc')+'\n';
+  if(plateforme)txt+='Plateforme : '+plateforme+'\n';
+  txt+='\nPAGE DE VENTE\n';
+  if(v('pv-titre'))txt+='Titre : '+v('pv-titre')+'\n';
+  if(v('pv-accroche'))txt+='Accroche : '+v('pv-accroche')+'\n';
+  const b=getBullets();
+  if(b.length)txt+='Ce que l\'élève obtient :\n'+b.map(x=>'• '+x).join('\n')+'\n';
+  if(freebieOn&&v('freebie-nom')){txt+='\nFREEBIE\n';txt+='Nom : '+v('freebie-nom')+'\n';if(v('freebie-desc'))txt+='Description : '+v('freebie-desc')+'\n';}
+  navigator.clipboard.writeText(txt).then(()=>{const c=document.getElementById('cc');c.style.display='block';setTimeout(()=>c.style.display='none',3000);});
+}
+
+function resetForm(){
+  document.getElementById('recap').classList.remove('show');
+  current=1;
+  for(let i=1;i<=total;i++){const s=document.getElementById('step'+i);if(s)s.classList.remove('active');}
+  document.getElementById('step1').classList.add('active');
+  updateProgress(1);sp.plateforme=null;
+  document.querySelectorAll('.pill.selected').forEach(p=>p.classList.remove('selected'));
+  document.querySelectorAll('input[type=text],textarea').forEach(el=>el.value='');
+  document.getElementById('plateforme-autre').style.display='none';
+  document.getElementById('freebie-toggle').checked=false;
+  document.getElementById('freebie-fields').classList.remove('show');
+  const wrap=document.getElementById('bullets-wrap');
+  Array.from(wrap.querySelectorAll('.bullet-row')).forEach((r,i)=>{if(i>=3)r.remove();else r.querySelector('input').value='';});
+  window.scrollTo(0,0);
+}
+updateProgress(1);
+</script>
+<script src="/auth.js"></script>
+<script>
+// ── Intégration LID Auth — Tunnel de vente ───────────────────────────────────
+
+function _tunnelCollect() {
+  var inputs = {};
+  document.querySelectorAll('input[type=text], textarea').forEach(function (el) {
+    if (el.id) inputs[el.id] = el.value;
+  });
+  // Bullets dynamiques (sans id fixe)
+  var bullets = [];
+  document.querySelectorAll('#bullets-wrap input').forEach(function (el) {
+    bullets.push(el.value);
+  });
+  var freebieOn = document.getElementById('freebie-toggle') ? document.getElementById('freebie-toggle').checked : false;
+  return {
+    step: current,
+    sp: { plateforme: sp.plateforme },
+    inputs: inputs,
+    bullets: bullets,
+    freebieOn: freebieOn
+  };
+}
+
+LID.init('L3_tunnel_vente', {
+  onLoad: function (saved) {
+    if (!saved) return;
+
+    // Restaure les champs texte
+    if (saved.inputs) {
+      Object.keys(saved.inputs).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = saved.inputs[id];
+      });
+    }
+
+    // Restaure la plateforme
+    if (saved.sp && saved.sp.plateforme) {
+      sp.plateforme = saved.sp.plateforme;
+      document.querySelectorAll('#pills-plateforme .pill').forEach(function (p) {
+        if (p.textContent.trim() === saved.sp.plateforme) {
+          p.classList.add('selected');
+          var autreEl = document.getElementById('plateforme-autre');
+          if (saved.sp.plateforme === 'Autre' && autreEl) autreEl.style.display = 'block';
+        }
+      });
+    }
+
+    // Restaure les bullets dynamiques
+    if (saved.bullets && saved.bullets.length) {
+      var wrap = document.getElementById('bullets-wrap');
+      if (wrap) {
+        var existing = wrap.querySelectorAll('input');
+        saved.bullets.forEach(function (val, i) {
+          if (i < existing.length) {
+            existing[i].value = val;
+          } else {
+            var row = document.createElement('div');
+            row.className = 'bullet-row';
+            row.innerHTML = '<div class="bullet-dot"></div><input type="text" placeholder="ex : Un autre bénéfice concret...">';
+            row.querySelector('input').value = val;
+            wrap.appendChild(row);
+          }
+        });
+      }
+    }
+
+    // Restaure le freebie toggle
+    if (saved.freebieOn) {
+      var ft = document.getElementById('freebie-toggle');
+      if (ft) { ft.checked = true; toggleFreebie(); }
+    }
+
+    // Restaure l'étape
+    if (saved.step && saved.step > 1) {
+      document.getElementById('step1').classList.remove('active');
+      current = saved.step;
+      var stepEl = document.getElementById('step' + current);
+      if (stepEl) stepEl.classList.add('active');
+      updateProgress(current);
+    }
+  }
+});
+
+// Sauvegarde à chaque navigation
+var _nextTunnel = nextStep, _prevTunnel = prevStep;
+nextStep = function (f) { _nextTunnel(f); LID.save(_tunnelCollect()); };
+prevStep = function (f) { _prevTunnel(f); LID.save(_tunnelCollect()); };
+
+// Sauvegarde à chaque saisie
+document.querySelectorAll('input[type=text], textarea').forEach(function (el) {
+  el.addEventListener('input', function () { LID.save(_tunnelCollect()); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Planning Semaines 1–3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;
+  --brown:#3d2b0e;--brown-light:#6b4c1e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;
+  --border:rgba(139,105,20,0.18);
+}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 3rem;}
+.header{background:var(--kraft-deep);padding:2rem 2rem 1.5rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eyebrow{font-family:'Jost',sans-serif;font-weight:200;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:0.5rem;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--warm-white);letter-spacing:0.08em;line-height:1.1;font-style:italic;position:relative;}
+.header-title span{font-style:normal;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-size:14px;display:block;margin-top:4px;color:var(--kraft);}
+.progress-strip{display:flex;gap:4px;margin-bottom:1.5rem;}
+.p-seg{flex:1;cursor:pointer;transition:opacity 0.2s;}
+.p-seg:hover{opacity:0.8;}
+.p-bar{height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-bottom:5px;}
+.p-fill{height:100%;background:var(--kraft);border-radius:1px;transition:width 0.4s;width:0%;}
+.p-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);text-align:center;}
+.p-seg.p-active .p-label,.p-seg.p-complete .p-label{color:var(--kraft-dark);}
+.week-tabs{display:flex;gap:1px;margin-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.wtab{flex:1;padding:10px 0 12px;background:transparent;border:none;cursor:pointer;font-family:'Jost',sans-serif;font-weight:300;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);position:relative;transition:color 0.2s;}
+.wtab::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1.5px;background:var(--kraft-dark);transform:scaleX(0);transition:transform 0.25s;}
+.wtab:hover{color:var(--brown-light);}
+.wtab.active{color:var(--kraft-dark);}
+.wtab.active::after{transform:scaleX(1);}
+.week-panel{display:none;}
+.week-panel.active{display:block;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.whead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.whead-num{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--sand);line-height:1;margin-bottom:2px;}
+.whead-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;font-style:italic;color:var(--brown);letter-spacing:0.03em;}
+.whead-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);margin-top:4px;}
+.whead-count{font-family:'Jost',sans-serif;font-size:11px;font-weight:300;color:var(--text-muted);letter-spacing:0.08em;text-align:right;margin-top:4px;}
+.whead-count span{color:var(--kraft-dark);font-weight:400;}
+.livrable-banner{background:var(--kraft-deep);border-radius:2px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;}
+.lv-icon{font-size:18px;flex-shrink:0;width:36px;text-align:center;color:var(--kraft);}
+.lv-eyebrow{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.22em;text-transform:uppercase;color:var(--kraft);margin-bottom:3px;}
+.lv-text{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:400;font-style:italic;color:var(--warm-white);line-height:1.4;}
+.days{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem;}
+.day-row{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);cursor:pointer;transition:all 0.2s;position:relative;}
+.day-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent;transition:background 0.2s;}
+.day-row:hover{background:var(--cream);border-color:rgba(139,105,20,0.3);}
+.day-row:hover::before{background:var(--kraft);}
+.day-row.checked{background:var(--cream);border-color:rgba(139,105,20,0.35);}
+.day-row.checked::before{background:var(--kraft-dark);}
+.check-circle{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;background:transparent;}
+.day-row.checked .check-circle{background:var(--kraft-dark);border-color:var(--kraft-dark);}
+.check-icon{display:none;}
+.day-row.checked .check-icon{display:block;}
+.day-content{flex:1;min-width:0;}
+.day-jour{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;}
+.day-row.checked .day-jour{color:var(--kraft-dark);}
+.day-task{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;color:var(--brown);line-height:1.3;margin-bottom:2px;}
+.day-detail{font-family:'Jost',sans-serif;font-size:12px;font-weight:200;color:var(--text-muted);line-height:1.5;}
+.day-row.checked .day-task{color:var(--kraft-dark);}
+.day-tag{flex-shrink:0;padding:3px 10px;border-radius:1px;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;margin-top:2px;}
+.t-video{background:#f0e8d8;color:#8b6914;}
+.t-action{background:#e8e0d4;color:#5c4510;}
+.t-livrable{background:#d4b896;color:#3d2b0e;}
+.t-optional{background:#f0ece6;color:#9a845a;}
+.done-banner{display:none;border:1px solid var(--kraft);border-radius:2px;padding:16px 20px;text-align:center;background:var(--cream);margin-top:8px;}
+.done-banner.show{display:block;animation:fadeUp 0.3s ease;}
+.done-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--kraft-dark);margin-bottom:4px;}
+.done-sub{font-family:'Jost',sans-serif;font-size:12px;font-weight:200;letter-spacing:0.06em;color:var(--text-muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <div class="header-eyebrow">L'Indépendance Digitale</div>
+  <div class="header-title">ton planning de formation<span>Semaines 1 — 3</span></div>
+</div>
+<div class="progress-strip" id="pstrip"></div>
+<div class="week-tabs">
+  <button class="wtab active" onclick="sw(1)">Semaine 1</button>
+  <button class="wtab" onclick="sw(2)">Semaine 2</button>
+  <button class="wtab" onclick="sw(3)">Semaine 3</button>
+</div>
+
+<!-- S1 -->
+<div class="week-panel active" id="w1">
+  <div class="whead">
+    <div><div class="whead-num">01</div><div class="whead-title">Explorer & décider</div><div class="whead-sub">Comprendre · Choisir ta voie · Poser les bases</div></div>
+    <div><div class="whead-count"><span id="c1">0</span> / 7 complétées</div></div>
+  </div>
+  <div class="livrable-banner">
+    <div class="lv-icon">◇</div>
+    <div><div class="lv-eyebrow">Livrable de fin de semaine</div><div class="lv-text">Ta fiche décision — source de revenus choisie + profil de niche défini</div></div>
+  </div>
+  <div class="days">
+    <div class="day-row" onclick="toggle(this,'1-0')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Lundi</div>
+        <div class="day-task">Commence ici · Déclaration d'activité</div>
+        <div class="day-detail">Module "Commence ici" : bienvenue + tour de la plateforme — puis enchaîne avec le module "Déclaration d'activité" : ces deux modules sont distincts. Lance les démarches administratives dès aujourd'hui, les délais de validation peuvent prendre plusieurs semaines.</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-1')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mardi</div>
+        <div class="day-task">Niche, branding & profil</div>
+        <div class="day-detail">Niche & branding · Optimisation du profil</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-2')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mercredi</div>
+        <div class="day-task">Mindset & méthode virale</div>
+        <div class="day-detail">Mindset d'entrepreneur · La méthode virale</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-3')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Jeudi</div>
+        <div class="day-task">Tour des modules optionnels</div>
+        <div class="day-detail">5 à 10 minutes par module — pas pour tout apprendre, juste pour sentir ce qui te parle : MRR · YouTube Faceless · Pinterest · Ebooks PLR · UGC · Affiliation · Community Manager…</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-4')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Vendredi</div>
+        <div class="day-task">Crée tes comptes réseaux</div>
+        <div class="day-detail">TikTok · Instagram · selon la plateforme que tu as choisie pour ta niche</div>
+      </div>
+      <div class="day-tag t-action">Action</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-5')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Samedi</div>
+        <div class="day-task">Remplis ta fiche niche</div>
+        <div class="day-detail">Nom de niche · cible · ton différenciateur · ton "pourquoi" — template fourni dans les ressources</div>
+      </div>
+      <div class="day-tag t-action">Action</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'1-6')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Dimanche</div>
+        <div class="day-task">Envoie ta fiche décision sur Telegram</div>
+        <div class="day-detail">Source de revenus principale choisie + fiche niche complétée · c'est tout ce qu'il faut pour valider la semaine 1</div>
+      </div>
+      <div class="day-tag t-livrable">Livrable</div>
+    </div>
+  </div>
+  <div class="done-banner" id="done1"><div class="done-title">Semaine 1 — complétée</div><div class="done-sub">Tu sais ce que tu veux construire. Place à la technique.</div></div>
+</div>
+
+<!-- S2 -->
+<div class="week-panel" id="w2">
+  <div class="whead">
+    <div><div class="whead-num">02</div><div class="whead-title">Construire & mettre en place</div><div class="whead-sub">Boutique · Source de revenus · Vente</div></div>
+    <div><div class="whead-count"><span id="c2">0</span> / 7 complétées</div></div>
+  </div>
+  <div class="livrable-banner">
+    <div class="lv-icon">◇</div>
+    <div><div class="lv-eyebrow">Livrable de fin de semaine</div><div class="lv-text">Ta boutique en ligne active avec au moins un produit ou une offre listée</div></div>
+  </div>
+  <div class="days">
+    <div class="day-row" onclick="toggle(this,'2-0')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Lundi</div>
+        <div class="day-task">Tout sur TikTok</div>
+        <div class="day-detail">Module TikTok complet · algorithme · formats · bonnes pratiques</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-1')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mardi</div>
+        <div class="day-task">Module propre à ta source de revenus</div>
+        <div class="day-detail">MRR · YouTube Faceless · Pinterest · Ebooks PLR · UGC · Affiliation… selon ton choix de semaine 1</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-2')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mercredi</div>
+        <div class="day-task">Création de la boutique en ligne</div>
+        <div class="day-detail">Module boutique · choix entre Stan Store, Systeme.io ou Beacons selon tes préférences et ton budget</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-3')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Jeudi</div>
+        <div class="day-task">Configure ta boutique & ajoute ton offre</div>
+        <div class="day-detail">Bio · lien en bio · produit ou offre créé et listé · logo optionnel</div>
+      </div>
+      <div class="day-tag t-action">Action</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-4')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Vendredi</div>
+        <div class="day-task">Vente en ligne + Faceless (si pertinent)</div>
+        <div class="day-detail">Module vente en ligne · module faceless si tu veux garder l'anonymat</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-5')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Samedi</div>
+        <div class="day-task">Automatisations — optionnel selon ton rythme</div>
+        <div class="day-detail">Si tu manques de temps libre : mets en place au moins 1 automatisation simple · Si tu préfères rester 100% humain, passe directement au livrable</div>
+      </div>
+      <div class="day-tag t-optional">Optionnel</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'2-6')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Dimanche</div>
+        <div class="day-task">Envoie le lien de ta boutique sur Telegram</div>
+        <div class="day-detail">Boutique avec au moins 1 produit ou offre visible · livrable validé</div>
+      </div>
+      <div class="day-tag t-livrable">Livrable</div>
+    </div>
+  </div>
+  <div class="done-banner" id="done2"><div class="done-title">Semaine 2 — complétée</div><div class="done-sub">Ta boutique est en ligne. Une semaine avant de savoir quoi écrire dessus.</div></div>
+</div>
+
+<!-- S3 -->
+<div class="week-panel" id="w3">
+  <div class="whead">
+    <div><div class="whead-num">03</div><div class="whead-title">Écrire & activer</div><div class="whead-sub">Copywriting · Contenu · Tunnel prêt</div></div>
+    <div><div class="whead-count"><span id="c3">0</span> / 7 complétées</div></div>
+  </div>
+  <div class="livrable-banner">
+    <div class="lv-icon">◇</div>
+    <div><div class="lv-eyebrow">Livrable de fin de semaine</div><div class="lv-text">Tunnel actif · 3 premiers contenus prêts · call de démarrage réservé</div></div>
+  </div>
+  <div class="days">
+    <div class="day-row" onclick="toggle(this,'3-0')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Lundi</div>
+        <div class="day-task">Storytelling</div>
+        <div class="day-detail">Comment raconter ton histoire pour créer de la connexion et déclencher des ventes</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-1')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mardi</div>
+        <div class="day-task">Copywriting</div>
+        <div class="day-detail">Les bases pour écrire des textes qui convertissent · accroches · calls to action</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-2')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Mercredi</div>
+        <div class="day-task">Création de contenu</div>
+        <div class="day-detail">Formats · fréquence · recyclage · comment ne jamais être à court d'idées</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-3')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Jeudi</div>
+        <div class="day-task">Money mindset · Intelligence financière</div>
+        <div class="day-detail">Deux modules à enchaîner · déblocage des croyances sur l'argent + bases de gestion</div>
+      </div>
+      <div class="day-tag t-video">Vidéo</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-4')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Vendredi</div>
+        <div class="day-task">Finalise ton tunnel de vente</div>
+        <div class="day-detail">Page de vente · lien de paiement · email de confirmation · teste le parcours complet</div>
+      </div>
+      <div class="day-tag t-action">Action</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-5')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Samedi</div>
+        <div class="day-task">Prépare tes 3 premiers contenus</div>
+        <div class="day-detail">Utilise les hooks fournis + le calendrier de contenu · 3 posts prêts, pas encore publiés</div>
+      </div>
+      <div class="day-tag t-action">Action</div>
+    </div>
+    <div class="day-row" onclick="toggle(this,'3-6')">
+      <div class="check-circle"><svg class="check-icon" width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="day-content">
+        <div class="day-jour">Dimanche</div>
+        <div class="day-task">Réserve ton call de démarrage + envoie le récap</div>
+        <div class="day-detail">Lien Calendly → choisis ton créneau semaine 4 · envoie tunnel + 3 contenus prêts sur Telegram</div>
+      </div>
+      <div class="day-tag t-livrable">Livrable</div>
+    </div>
+  </div>
+  <div class="done-banner" id="done3"><div class="done-title">Semaine 3 — complétée</div><div class="done-sub">Ton système est prêt. Le call de démarrage arrive — on publie ensemble.</div></div>
+</div>
+
+</div>
+<script>
+const st={};const tot={1:7,2:7,3:7};
+function toggle(el,k){st[k]=!st[k];el.classList.toggle('checked',st[k]);update();}
+function update(){
+  for(let w=1;w<=3;w++){
+    const d=Object.keys(st).filter(k=>k.startsWith(w+'-')&&st[k]).length;
+    const el=document.getElementById('c'+w);if(el)el.textContent=d;
+    const b=document.getElementById('done'+w);if(b)b.classList.toggle('show',d===tot[w]);
+  }
+  renderStrip();
+}
+function sw(w){
+  for(let i=1;i<=3;i++){
+    document.getElementById('w'+i).classList.toggle('active',i===w);
+    document.querySelectorAll('.wtab')[i-1].classList.toggle('active',i===w);
+  }
+  renderStrip();
+}
+function renderStrip(){
+  const strip=document.getElementById('pstrip');strip.innerHTML='';
+  const labels=['Semaine 1','Semaine 2','Semaine 3'];
+  for(let w=1;w<=3;w++){
+    const done=Object.keys(st).filter(k=>k.startsWith(w+'-')&&st[k]).length;
+    const isActive=document.getElementById('w'+w).classList.contains('active');
+    const pct=Math.round(done/tot[w]*100);
+    const seg=document.createElement('div');
+    seg.className='p-seg'+(done===tot[w]?' p-complete':isActive?' p-active':'');
+    seg.onclick=()=>sw(w);
+    seg.innerHTML='<div class="p-bar"><div class="p-fill" style="width:'+pct+'%"></div></div><div class="p-label">'+labels[w-1]+(done===tot[w]?' ✓':' '+done+'/'+tot[w])+'</div>';
+    strip.appendChild(seg);
+  }
+}
+renderStrip();
+</script>
+<script src="/auth.js"></script>
+<script>
+// ── Intégration LID Auth — Planning 3 semaines ──────────────────────────────
+LID.init('L1_planning_3week', {
+  onLoad: function (saved) {
+    if (!saved || !saved.checked) return;
+    // Restaure les cases cochées
+    document.querySelectorAll('[onclick]').forEach(function (el) {
+      var m = el.getAttribute('onclick').match(/toggle\(this,'([^']+)'\)/);
+      if (m && saved.checked[m[1]]) {
+        st[m[1]] = true;
+        el.classList.add('checked');
+      }
+    });
+    update();
+  }
+});
+
+// Intercepte toggle pour sauvegarder après chaque clic
+var _toggle3w = toggle;
+toggle = function (el, k) {
+  _toggle3w(el, k);
+  LID.save({ checked: st });
+};
+</script>
+</body>
+</html>
