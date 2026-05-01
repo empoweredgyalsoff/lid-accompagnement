@@ -11,6 +11,24 @@ const SECRET = process.env.JWT_SECRET || 'lid_secret_key_change_in_production';
 const DB_FILE = process.env.DB_PATH || path.join(__dirname, 'base-de-donnees.json');
 
 app.use(express.json());
+
+// Protège le dossier admin-docs : admin seulement
+app.use('/admin-docs', function (req, res, next) {
+  const header = req.headers.authorization || '';
+  const token  = (header.startsWith('Bearer ') ? header.slice(7) : '') || req.query.token || '';
+  if (!token) return res.status(401).json({ error: 'Non authentifié' });
+  try {
+    const payload   = jwt.verify(token, SECRET);
+    const adminName = (process.env.ADMIN_USERNAME || '').toLowerCase();
+    if (!adminName || payload.username.toLowerCase() !== adminName)
+      return res.status(403).json({ error: 'Accès réservé à l\'administrateur' });
+    next();
+  } catch {
+    res.status(401).json({ error: 'Session expirée' });
+  }
+});
+app.use('/admin-docs', express.static(path.join(__dirname, 'admin-docs')));
+
 app.use(express.static(__dirname));
 
 // ── Connexion base de données ────────────────────────────────────────────────
@@ -132,10 +150,18 @@ function requireAuth(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Non authentifié' });
   try {
     req.user = jwt.verify(token, SECRET);
+    // isAdmin déterminé par la variable d'environnement ADMIN_USERNAME
+    const adminName = (process.env.ADMIN_USERNAME || '').toLowerCase();
+    req.user.isAdmin = adminName && req.user.username.toLowerCase() === adminName;
     next();
   } catch {
     res.status(401).json({ error: 'Session expirée' });
   }
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.user?.isAdmin) return res.status(403).json({ error: 'Accès réservé à l\'administrateur' });
+  next();
 }
 
 // ── Inscription ──────────────────────────────────────────────────────────────
@@ -176,8 +202,10 @@ app.post('/api/login', async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.password)))
       return res.status(401).json({ error: 'Identifiants incorrects' });
 
-    const token = jwt.sign({ id: user.id, username: user.username }, SECRET, { expiresIn: '30d' });
-    res.json({ token, username: user.username });
+    const adminName = (process.env.ADMIN_USERNAME || '').toLowerCase();
+    const isAdmin   = adminName && user.username.toLowerCase() === adminName;
+    const token = jwt.sign({ id: user.id, username: user.username, isAdmin }, SECRET, { expiresIn: '30d' });
+    res.json({ token, username: user.username, isAdmin });
   } catch {
     res.status(500).json({ error: 'Erreur serveur' });
   }
@@ -228,6 +256,50 @@ app.post('/api/reset-password', async (req, res) => {
       resetExpiry: null
     });
     res.json({ message: 'Mot de passe mis à jour avec succès' });
+  } catch {
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+// ── Profil utilisateur courant ────────────────────────────────────────────────
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json({ username: req.user.username, isAdmin: req.user.isAdmin || false });
+});
+
+// ── Routes admin ──────────────────────────────────────────────────────────────
+
+app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    let users;
+    if (mongoDB) {
+      users = await mongoDB.collection('users').find({}, { projection: { password: 0, resetToken: 0, resetExpiry: 0 } }).toArray();
+    } else {
+      users = readFileDB().users.map(({ password, resetToken, resetExpiry, ...u }) => u);
+    }
+    const result = [];
+    for (const u of users) {
+      result.push({ ...u, progress: await getAllProgress(u.id) });
+    }
+    res.json(result);
+  } catch {
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+app.delete('/api/admin/users/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (mongoDB) {
+      await mongoDB.collection('users').deleteOne({ id });
+      await mongoDB.collection('progress').deleteMany({ userId: id });
+    } else {
+      const db = readFileDB();
+      db.users = db.users.filter(u => u.id !== id);
+      delete db.progress[id];
+      writeFileDB(db);
+    }
+    res.json({ ok: true });
   } catch {
     res.status(500).json({ error: 'Erreur serveur' });
   }

@@ -6,12 +6,20 @@
   var S_USER  = 'lid_username';
 
   // ── État ─────────────────────────────────────────────────────────────────
-  var _token    = localStorage.getItem(S_TOKEN);
-  var _username = localStorage.getItem(S_USER);
-  var _pageId   = null;
-  var _onLoad   = null;
-  var _saveT    = null;
-  var _toastT   = null;
+  var _token     = localStorage.getItem(S_TOKEN);
+  var _username  = localStorage.getItem(S_USER);
+  var _pageId    = null;
+  var _onLoad    = null;
+  var _saveT     = null;
+  var _toastT    = null;
+  var _adminOnly = false;
+
+  function _decodeToken(t) {
+    try { return JSON.parse(atob(t.split('.')[1])); } catch { return {}; }
+  }
+  function _isAdmin() {
+    return _token ? (_decodeToken(_token).isAdmin === true) : false;
+  }
 
   // ── API ──────────────────────────────────────────────────────────────────
   function api(path, method, body) {
@@ -182,6 +190,10 @@
     _username = uname;
     localStorage.setItem(S_TOKEN, token);
     localStorage.setItem(S_USER, uname);
+    if (_adminOnly && !_isAdmin()) {
+      location.href = '/';
+      return;
+    }
     ov.style.opacity = '0';
     setTimeout(function () { ov.style.display = 'none'; }, 350);
     injectBadge(uname);
@@ -205,6 +217,14 @@
 
     if (_token) {
       // Token présent → vérification silencieuse
+      if (_adminOnly && !_isAdmin()) {
+        localStorage.removeItem(S_TOKEN);
+        localStorage.removeItem(S_USER);
+        _token = null; _username = null;
+        ov.style.display = 'flex';
+        requestAnimationFrame(function () { ov.classList.add('lid-on'); });
+        return;
+      }
       ov.style.display = 'none';
       injectBadge(_username);
       if (_pageId) {
@@ -327,7 +347,11 @@
     init: function (pageId, opts) {
       _pageId = pageId;
       if (opts && opts.onLoad) _onLoad = opts.onLoad;
+      if (opts && opts.adminOnly) _adminOnly = true;
     },
+
+    // Vérifie si l'utilisateur connecté est admin
+    _isAdmin: function () { return _isAdmin(); },
 
     // Sauvegarde la progression (avec debounce 700ms)
     save: function (data) {

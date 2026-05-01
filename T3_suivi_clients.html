@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Suivi clients</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;--brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;--border:rgba(139,105,20,0.18);}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 0 3rem;}
+
+.header{background:var(--kraft-deep);padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eye{font-family:'Jost',sans-serif;font-weight:200;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:4px;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--warm-white);font-style:italic;position:relative;}
+.header-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--kraft);margin-top:6px;position:relative;}
+
+/* Stats globales */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem;}
+.stat-card{background:var(--warm-white);border:1px solid var(--border);border-radius:2px;padding:12px 14px;}
+.stat-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.stat-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--brown);}
+
+/* Toolbar */
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;}
+.filter-btn{padding:6px 14px;border:1px solid var(--border);border-radius:1px;font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;background:transparent;}
+.filter-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.filter-btn.active{background:var(--kraft-deep);border-color:var(--kraft-deep);color:var(--warm-white);}
+.add-btn{margin-left:auto;padding:8px 18px;background:var(--kraft-deep);border:none;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:var(--warm-white);cursor:pointer;transition:background 0.2s;}
+.add-btn:hover{background:var(--kraft-dark);}
+
+/* Cards clients */
+.clients-grid{display:flex;flex-direction:column;gap:8px;}
+.client-card{background:var(--warm-white);border:1px solid var(--border);border-radius:2px;overflow:hidden;transition:box-shadow 0.2s;}
+.client-card:hover{box-shadow:0 2px 12px rgba(92,69,16,0.08);}
+.client-card.actif::before{content:'';display:block;height:2px;background:var(--kraft);}
+.client-card.termine::before{content:'';display:block;height:2px;background:var(--sand);}
+.client-card.pause::before{content:'';display:block;height:2px;background:#c9a96e88;}
+
+.card-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;}
+.card-avatar{width:36px;height:36px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;color:var(--kraft-dark);flex-shrink:0;}
+.card-name{font-family:'Jost',sans-serif;font-size:13px;font-weight:400;color:var(--brown);}
+.card-sub{font-family:'Jost',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);margin-top:2px;}
+.card-badges{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+.badge{padding:3px 9px;border-radius:1px;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;}
+.badge-etape{background:var(--sand);color:var(--kraft-dark);}
+.badge-mrr-oui{background:#e8f0eb;color:#4a7c59;}
+.badge-mrr-attente{background:#f0e8d8;color:#8b6914;}
+.badge-mrr-non{background:var(--sand);color:var(--text-muted);}
+.badge-statut-actif{background:rgba(201,169,110,0.15);color:var(--kraft-dark);}
+.badge-statut-termine{background:var(--sand);color:var(--text-muted);}
+.card-chevron{font-size:10px;color:var(--text-muted);flex-shrink:0;transition:transform 0.2s;}
+.card-chevron.open{transform:rotate(180deg);}
+
+.card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border);}
+.card-body.open{display:block;}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;}
+.card-field{display:flex;flex-direction:column;gap:4px;}
+.field-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);}
+.field-input{font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text);border:none;border-bottom:1px solid var(--border);background:transparent;outline:none;padding:2px 0;transition:border-color 0.2s;width:100%;}
+.field-input:focus{border-color:var(--kraft);}
+select.field-input{appearance:none;cursor:pointer;}
+
+/* Livrables */
+.livrables-wrap{margin-top:14px;}
+.livrables-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+.livrables-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.livrable-item{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;}
+.livrable-check{width:16px;height:16px;border:1px solid var(--border);border-radius:1px;background:transparent;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.15s;}
+.livrable-item.done .livrable-check{background:var(--kraft-deep);border-color:var(--kraft-deep);color:var(--warm-white);}
+.livrable-text{font-family:'Jost',sans-serif;font-size:11px;font-weight:300;color:var(--text-muted);}
+.livrable-item.done .livrable-text{color:var(--kraft-dark);}
+
+/* Notes */
+.notes-wrap{margin-top:14px;}
+textarea.notes{width:100%;min-height:60px;padding:8px 10px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text);outline:none;resize:vertical;line-height:1.6;}
+textarea.notes:focus{border-color:var(--kraft);}
+textarea.notes::placeholder{color:var(--text-muted);font-style:italic;}
+
+.card-actions{display:flex;gap:6px;margin-top:12px;}
+.btn-save-card{flex:1;padding:8px;background:var(--kraft-deep);border:none;border-radius:2px;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--warm-white);cursor:pointer;transition:background 0.2s;}
+.btn-save-card:hover{background:var(--kraft-dark);}
+.btn-delete-card{padding:8px 14px;border:1px solid var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.btn-delete-card:hover{border-color:#c0392b;color:#c0392b;}
+.save-mini-confirm{display:none;font-family:'Jost',sans-serif;font-size:10px;color:var(--kraft-dark);font-style:italic;align-self:center;}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(44,31,10,0.4);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--warm-white);border-radius:2px;padding:1.5rem;width:90%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--brown);margin-bottom:1rem;}
+.modal-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.modal-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);}
+.modal-input{font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--text);border:none;border-bottom:1px solid var(--border);background:transparent;outline:none;padding:4px 0;width:100%;transition:border-color 0.2s;}
+.modal-input:focus{border-color:var(--kraft);}
+select.modal-input{appearance:none;cursor:pointer;}
+.modal-actions{display:flex;gap:8px;margin-top:1rem;}
+.modal-btn-add{flex:1;padding:10px;background:var(--kraft-deep);border:none;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--warm-white);cursor:pointer;}
+.modal-btn-cancel{padding:10px 18px;border:1px solid var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;}
+
+.empty-state{text-align:center;padding:3rem 1rem;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;font-style:italic;color:var(--text-muted);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.client-card{animation:fadeUp 0.25s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <div class="header-eye">L'Indépendance Digitale · Usage interne</div>
+  <div class="header-title">Suivi clients</div>
+  <div class="header-sub">Vue d'ensemble de tes élèves en cours d'accompagnement</div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Clientes actives</div>
+    <div class="stat-value" id="stat-actives">0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Calls à planifier</div>
+    <div class="stat-value" id="stat-calls">0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Audits à faire</div>
+    <div class="stat-value" id="stat-audits">0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">MRR en attente</div>
+    <div class="stat-value" id="stat-mrr">0</div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="filter-btn active" onclick="setFilter('all',this)">Toutes</button>
+  <button class="filter-btn" onclick="setFilter('actif',this)">Actives</button>
+  <button class="filter-btn" onclick="setFilter('termine',this)">Terminées</button>
+  <button class="filter-btn" onclick="setFilter('call',this)">Call à planifier</button>
+  <button class="filter-btn" onclick="setFilter('audit',this)">Audit à faire</button>
+  <button class="add-btn" onclick="openModal()">+ Nouvelle cliente</button>
+</div>
+
+<div class="clients-grid" id="clients-grid">
+  <div class="empty-state" id="empty-state">Aucune cliente pour l'instant — clique sur "+ Nouvelle cliente" pour commencer</div>
+</div>
+
+</div>
+
+<!-- Modal ajout -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Nouvelle cliente</div>
+    <div class="modal-field">
+      <div class="modal-label">Prénom</div>
+      <input class="modal-input" id="m-prenom" type="text" placeholder="ex : Sofia">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Nom</div>
+      <input class="modal-input" id="m-nom" type="text" placeholder="ex : Martin">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">TikTok</div>
+      <input class="modal-input" id="m-tiktok" type="text" placeholder="@pseudo">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Instagram</div>
+      <input class="modal-input" id="m-insta" type="text" placeholder="@pseudo">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Date de démarrage</div>
+      <input class="modal-input" id="m-date" type="date">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Situation professionnelle</div>
+      <input class="modal-input" id="m-situation" type="text" placeholder="ex : salariée, freelance, maman au foyer...">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Niveau de départ</div>
+      <select class="modal-input" id="m-niveau">
+        <option value="">— Choisir</option>
+        <option value="Débutante">Débutante</option>
+        <option value="Quelques bases">Quelques bases</option>
+        <option value="Expérimentée">Expérimentée</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Mode de paiement</div>
+      <select class="modal-input" id="m-paiement">
+        <option value="">— Choisir</option>
+        <option value="Comptant">Comptant</option>
+        <option value="CB 3x">CB 3x</option>
+        <option value="CB 4x">CB 4x</option>
+        <option value="PayPal 3x">PayPal 3x</option>
+        <option value="Klarna">Klarna</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="modal-btn-add" onclick="addClient()">Ajouter →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let clients = JSON.parse(localStorage.getItem('lid_clients') || '[]');
+let currentFilter = 'all';
+
+const LIVRABLES = [
+  {id:'l1', label:'S1 — Fiche décision'},
+  {id:'l2', label:'S2 — Boutique active'},
+  {id:'l3', label:'S3 — Tunnel actif'},
+  {id:'l4', label:'S3 — 3 contenus prêts'},
+  {id:'l5', label:'S3 — Call réservé'},
+  {id:'l6', label:'Audit rendu'},
+];
+
+function save() {
+  localStorage.setItem('lid_clients', JSON.stringify(clients));
+  updateStats();
+  render();
+}
+
+function updateStats() {
+  const actives = clients.filter(c => c.statut === 'actif').length;
+  const calls = clients.filter(c => c.callStatut === 'À planifier').length;
+  const audits = clients.filter(c => c.auditStatut === 'À faire').length;
+  const mrr = clients.filter(c => c.mrr === 'En attente').length;
+  document.getElementById('stat-actives').textContent = actives;
+  document.getElementById('stat-calls').textContent = calls;
+  document.getElementById('stat-audits').textContent = audits;
+  document.getElementById('stat-mrr').textContent = mrr;
+}
+
+function getInitials(prenom, nom) {
+  return ((prenom||'?')[0] + (nom||'')[0]).toUpperCase();
+}
+
+function calcDateFin(dateDebut) {
+  if (!dateDebut) return '—';
+  const d = new Date(dateDebut);
+  d.setDate(d.getDate() + 42);
+  return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+
+function mrrBadgeClass(val) {
+  if (val === 'Oui') return 'badge-mrr-oui';
+  if (val === 'En attente') return 'badge-mrr-attente';
+  return 'badge-mrr-non';
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function filtered() {
+  return clients.filter(c => {
+    if (currentFilter === 'all') return true;
+    if (currentFilter === 'actif') return c.statut === 'actif';
+    if (currentFilter === 'termine') return c.statut === 'termine';
+    if (currentFilter === 'call') return c.callStatut === 'À planifier';
+    if (currentFilter === 'audit') return c.auditStatut === 'À faire';
+    return true;
+  });
+}
+
+function render() {
+  const grid = document.getElementById('clients-grid');
+  const empty = document.getElementById('empty-state');
+  const list = filtered();
+
+  grid.querySelectorAll('.client-card').forEach(el => el.remove());
+
+  if (list.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'client-card ' + (c.statut || 'actif');
+    card.dataset.id = c.id;
+
+    const livrablesDone = LIVRABLES.filter(l => c.livrables && c.livrables[l.id]).length;
+    const dateFin = calcDateFin(c.dateDebut);
+    const etapeLabel = c.etape || '—';
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleCard('${c.id}')">
+        <div class="card-avatar">${getInitials(c.prenom, c.nom)}</div>
+        <div>
+          <div class="card-name">${c.prenom || ''} ${c.nom || ''}</div>
+          <div class="card-sub">${[c.tiktok, c.insta].filter(Boolean).join(' · ') || '—'}</div>
+        </div>
+        <div class="card-badges">
+          <span class="badge badge-etape">${etapeLabel}</span>
+          ${c.mrr ? `<span class="badge ${mrrBadgeClass(c.mrr)}">MRR ${c.mrr}</span>` : ''}
+          <span class="badge badge-statut-${c.statut||'actif'}">${c.statut === 'termine' ? 'Terminée' : 'Active'}</span>
+        </div>
+        <span class="card-chevron" id="chev-${c.id}">▼</span>
+      </div>
+      <div class="card-body" id="body-${c.id}">
+        <div class="card-grid">
+          <div class="card-field">
+            <div class="field-label">Date de démarrage</div>
+            <input class="field-input" type="date" value="${c.dateDebut||''}" onchange="updateField('${c.id}','dateDebut',this.value)">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Date de fin estimée</div>
+            <input class="field-input" type="text" value="${dateFin}" readonly style="color:var(--text-muted);">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Étape en cours</div>
+            <select class="field-input" onchange="updateField('${c.id}','etape',this.value)">
+              ${['S1','S2','S3','Call','S4','S5','S6','Audit','Terminée'].map(e => `<option ${c.etape===e?'selected':''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card-field">
+            <div class="field-label">Statut call</div>
+            <select class="field-input" onchange="updateField('${c.id}','callStatut',this.value)">
+              ${['À planifier','Réservé','Fait'].map(e => `<option ${c.callStatut===e?'selected':''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card-field">
+            <div class="field-label">Statut audit</div>
+            <select class="field-input" onchange="updateField('${c.id}','auditStatut',this.value)">
+              ${['À faire','Fait','Non applicable'].map(e => `<option ${c.auditStatut===e?'selected':''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card-field">
+            <div class="field-label">Revente MRR</div>
+            <select class="field-input" onchange="updateField('${c.id}','mrr',this.value)">
+              ${['Oui','En attente','Non'].map(e => `<option ${c.mrr===e?'selected':''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card-field">
+            <div class="field-label">Mode de paiement</div>
+            <input class="field-input" type="text" value="${c.paiement||''}" onchange="updateField('${c.id}','paiement',this.value)" placeholder="Comptant, CB 3x...">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Objectif mensuel</div>
+            <input class="field-input" type="text" value="${c.objectif||''}" onchange="updateField('${c.id}','objectif',this.value)" placeholder="ex : 1000 €">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Résultat actuel</div>
+            <input class="field-input" type="text" value="${c.resultat||''}" onchange="updateField('${c.id}','resultat',this.value)" placeholder="ex : 320 €">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Situation pro</div>
+            <input class="field-input" type="text" value="${c.situation||''}" onchange="updateField('${c.id}','situation',this.value)" placeholder="ex : salariée">
+          </div>
+          <div class="card-field">
+            <div class="field-label">Niveau de départ</div>
+            <select class="field-input" onchange="updateField('${c.id}','niveau',this.value)">
+              <option value="">—</option>
+              ${['Débutante','Quelques bases','Expérimentée'].map(e => `<option ${c.niveau===e?'selected':''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card-field">
+            <div class="field-label">Statut</div>
+            <select class="field-input" onchange="updateField('${c.id}','statut',this.value)">
+              <option value="actif" ${c.statut==='actif'?'selected':''}>Active</option>
+              <option value="termine" ${c.statut==='termine'?'selected':''}>Terminée</option>
+              <option value="pause" ${c.statut==='pause'?'selected':''}>En pause</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="livrables-wrap">
+          <div class="livrables-label">Livrables — ${livrablesDone}/${LIVRABLES.length} rendus</div>
+          <div class="livrables-grid">
+            ${LIVRABLES.map(l => `
+              <div class="livrable-item ${c.livrables&&c.livrables[l.id]?'done':''}" id="liv-${c.id}-${l.id}" onclick="toggleLivrable('${c.id}','${l.id}')">
+                <div class="livrable-check">${c.livrables&&c.livrables[l.id]?'✓':''}</div>
+                <div class="livrable-text">${l.label}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="notes-wrap">
+          <div class="field-label" style="margin-bottom:6px;">Notes</div>
+          <textarea class="notes" placeholder="Observations, points d'attention, contexte particulier..." onchange="updateField('${c.id}','notes',this.value)">${c.notes||''}</textarea>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn-save-card" onclick="saveCard('${c.id}')">Enregistrer</button>
+          <span class="save-mini-confirm" id="conf-${c.id}">✓ Enregistré</span>
+          <button class="btn-delete-card" onclick="deleteClient('${c.id}')">Supprimer</button>
+        </div>
+      </div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function updateField(id, field, val) {
+  const c = clients.find(c => c.id === id);
+  if (!c) return;
+  c[field] = val;
+  // Mettre à jour date fin si date début change
+  if (field === 'dateDebut') {
+    const card = document.querySelector(`[data-id="${id}"]`);
+    if (card) {
+      const inputs = card.querySelectorAll('.field-input');
+      inputs.forEach(inp => { if (inp.readOnly) inp.value = calcDateFin(val); });
+    }
+  }
+}
+
+function toggleLivrable(id, lid) {
+  const c = clients.find(c => c.id === id);
+  if (!c) return;
+  if (!c.livrables) c.livrables = {};
+  c.livrables[lid] = !c.livrables[lid];
+  save();
+}
+
+function saveCard(id) {
+  save();
+  const conf = document.getElementById('conf-' + id);
+  conf.style.display = 'inline';
+  setTimeout(() => conf.style.display = 'none', 2000);
+}
+
+function deleteClient(id) {
+  if (!confirm('Supprimer cette cliente ?')) return;
+  clients = clients.filter(c => c.id !== id);
+  save();
+}
+
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('m-prenom').focus();
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  ['m-prenom','m-nom','m-tiktok','m-insta','m-date','m-situation'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-niveau').value = '';
+  document.getElementById('m-paiement').value = '';
+}
+
+function addClient() {
+  const prenom = document.getElementById('m-prenom').value.trim();
+  if (!prenom) { document.getElementById('m-prenom').focus(); return; }
+  const newClient = {
+    id: Date.now().toString(),
+    prenom, nom: document.getElementById('m-nom').value.trim(),
+    tiktok: document.getElementById('m-tiktok').value.trim(),
+    insta: document.getElementById('m-insta').value.trim(),
+    dateDebut: document.getElementById('m-date').value,
+    situation: document.getElementById('m-situation').value.trim(),
+    niveau: document.getElementById('m-niveau').value,
+    paiement: document.getElementById('m-paiement').value,
+    statut: 'actif', etape: 'S1',
+    callStatut: 'À planifier', auditStatut: 'À faire',
+    mrr: 'Non', livrables: {}, objectif: '', resultat: '', notes: ''
+  };
+  clients.unshift(newClient);
+  closeModal();
+  save();
+}
+
+// Close modal on overlay click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+updateStats();
+render();
+</script>
+<script src="/auth.js"></script>
+<script>
+LID.init(null, { adminOnly: true });
+</script>
+</body>
+</html>

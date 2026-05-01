@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Espace coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;
+  --brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;
+  --border:rgba(139,105,20,0.18);
+}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:860px;margin:0 auto;padding:0 0 4rem;}
+
+.header{background:var(--kraft-deep);padding:2rem 2rem 1.5rem;margin-bottom:1.75rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eyebrow{font-family:'Jost',sans-serif;font-weight:200;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:0.5rem;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--warm-white);letter-spacing:0.06em;line-height:1.1;font-style:italic;position:relative;}
+.header-title span{font-style:normal;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-size:13px;display:block;margin-top:6px;color:var(--kraft);}
+
+/* Onglets */
+.tabs{display:flex;gap:0;margin-bottom:1.75rem;border-bottom:1px solid var(--border);}
+.tab{font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);padding:10px 20px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;margin-bottom:-1px;}
+.tab:hover{color:var(--kraft-dark);}
+.tab.active{color:var(--kraft-dark);border-bottom-color:var(--kraft);}
+
+/* Panels */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* Outil cards */
+.tools{display:flex;flex-direction:column;gap:8px;}
+.tool-card{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);text-decoration:none;color:inherit;transition:all 0.2s;}
+.tool-card:hover{background:var(--cream);border-color:rgba(139,105,20,0.35);}
+.tc-icon{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--sand);line-height:1;flex-shrink:0;width:36px;text-align:center;}
+.tc-body{flex:1;}
+.tc-eyebrow{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;}
+.tc-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--brown);}
+.tc-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);}
+.tool-card:hover .tc-title{color:var(--kraft-dark);}
+.tc-arrow{font-family:'Jost',sans-serif;font-size:12px;color:var(--text-muted);}
+
+/* Tableau clients */
+.clients-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px;}
+.clients-count{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--kraft-dark);}
+.clients-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:300;letter-spacing:0.1em;color:var(--text-muted);}
+.client-row{background:var(--warm-white);border:1px solid var(--border);border-radius:2px;padding:14px 16px;margin-bottom:6px;transition:border-color 0.2s;}
+.client-row:hover{border-color:rgba(139,105,20,0.35);}
+.cr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.cr-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;color:var(--brown);}
+.cr-date{font-family:'Jost',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);}
+.cr-delete{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.1em;text-transform:uppercase;color:rgba(180,80,60,0.5);cursor:pointer;border:none;background:transparent;padding:0;transition:color 0.2s;}
+.cr-delete:hover{color:rgba(180,80,60,0.9);}
+.cr-progress{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.cr-prog-item{display:flex;align-items:center;gap:8px;}
+.cr-prog-name{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.08em;color:var(--text-muted);width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cr-bar{flex:1;height:2px;background:var(--border);border-radius:1px;overflow:hidden;}
+.cr-fill{height:100%;background:var(--kraft);border-radius:1px;}
+.cr-pct{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;color:var(--text-muted);width:28px;text-align:right;flex-shrink:0;}
+.cr-toggle{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.1em;color:rgba(139,105,20,0.6);cursor:pointer;margin-top:6px;display:inline-block;}
+.cr-toggle:hover{color:var(--kraft-dark);}
+
+/* Documents */
+.docs-grid{display:flex;flex-direction:column;gap:6px;}
+.doc-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);transition:all 0.2s;}
+.doc-row:hover{border-color:rgba(139,105,20,0.35);}
+.doc-icon{font-size:18px;flex-shrink:0;opacity:0.7;}
+.doc-body{flex:1;}
+.doc-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--brown);}
+.doc-type{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-top:2px;}
+.doc-dl{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;color:var(--kraft-dark);text-decoration:none;border:1px solid rgba(139,105,20,0.3);border-radius:1px;padding:5px 12px;transition:all 0.2s;}
+.doc-dl:hover{background:var(--kraft);color:var(--brown);}
+
+/* Loading / empty */
+.loading{text-align:center;padding:2rem;font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);font-style:italic;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <div class="header-eyebrow">L'Indépendance Digitale</div>
+  <div class="header-title">Espace coach<span>Administration</span></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="outils">Mes outils</div>
+  <div class="tab" data-tab="clients">Mes clients</div>
+  <div class="tab" data-tab="documents">Documents</div>
+</div>
+
+<!-- Panel : Mes outils -->
+<div class="panel active" id="panel-outils">
+  <div class="tools">
+    <a class="tool-card" href="/T2_fiche_audit.html">
+      <div class="tc-icon">T2</div>
+      <div class="tc-body">
+        <div class="tc-eyebrow">Audit · Analyse</div>
+        <div class="tc-title">Fiche Audit de Profil</div>
+        <div class="tc-sub">Évalue le profil Instagram de tes clients</div>
+      </div>
+      <div class="tc-arrow">→</div>
+    </a>
+    <a class="tool-card" href="/T3_suivi_clients.html">
+      <div class="tc-icon">T3</div>
+      <div class="tc-body">
+        <div class="tc-eyebrow">Suivi · CRM</div>
+        <div class="tc-title">Suivi Clients</div>
+        <div class="tc-sub">Tableau de bord de suivi de tous tes clients</div>
+      </div>
+      <div class="tc-arrow">→</div>
+    </a>
+  </div>
+</div>
+
+<!-- Panel : Mes clients -->
+<div class="panel" id="panel-clients">
+  <div id="clients-container"><div class="loading">Chargement des clients…</div></div>
+</div>
+
+<!-- Panel : Documents -->
+<div class="panel" id="panel-documents">
+  <div class="docs-grid" id="docs-list"></div>
+</div>
+
+</div>
+<script src="/auth.js"></script>
+<script>
+LID.init(null, {
+  adminOnly: true,
+  onLoad: function () {
+    renderDocs();
+  }
+});
+
+// ── Onglets ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+    tab.classList.add('active');
+    var id = 'panel-' + tab.dataset.tab;
+    document.getElementById(id).classList.add('active');
+    if (tab.dataset.tab === 'clients') loadClients();
+  });
+});
+
+// ── Clients ──────────────────────────────────────────────────────────────────
+var TOOL_LABELS = {
+  L1_planning_7j:     'Planning 7 jours',
+  L1_planning_3week:  'Planning 3 semaines',
+  L1_planning_5week:  'Planning 5 semaines',
+  L3_fiche_niche:     'Fiche Niche',
+  L3_tunnel_vente:    'Tunnel de Vente',
+  L4_50_hooks:        '50 Hooks',
+  L5_tableau_kpi:     'Tableau KPI'
+};
+
+var TOOL_MAX = {
+  L1_planning_7j: 7,
+  L1_planning_3week: 21,
+  L1_planning_5week: 25,
+  L3_fiche_niche: 6,
+  L3_tunnel_vente: 4
+};
+
+function getToolPct(id, data) {
+  if (!data) return null;
+  if (id === 'L1_planning_7j') {
+    if (!data.checked) return 0;
+    return Math.round(data.checked.filter(Boolean).length / 7 * 100);
+  }
+  if (id === 'L1_planning_3week' || id === 'L1_planning_5week') {
+    if (!data.checked) return 0;
+    var max = TOOL_MAX[id];
+    var done = Object.values(data.checked).filter(Boolean).length;
+    return Math.round(done / max * 100);
+  }
+  if (id === 'L3_fiche_niche' || id === 'L3_tunnel_vente') {
+    if (!data.step || data.step <= 1) return 0;
+    return Math.min(Math.round((data.step - 1) / TOOL_MAX[id] * 100), 100);
+  }
+  if (id === 'L5_tableau_kpi') return null;
+  if (id === 'L4_50_hooks') return 100;
+  return null;
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  var diff = Date.now() - new Date(iso).getTime();
+  var m = Math.floor(diff / 60000);
+  if (m < 1)  return 'à l\'instant';
+  if (m < 60) return 'il y a ' + m + ' min';
+  var h = Math.floor(m / 60);
+  if (h < 24) return 'il y a ' + h + 'h';
+  var d = Math.floor(h / 24);
+  if (d < 7)  return 'il y a ' + d + 'j';
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}
+
+var _clientsLoaded = false;
+function loadClients() {
+  if (_clientsLoaded) return;
+  var token = localStorage.getItem('lid_token');
+  fetch('/api/admin/users', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function (r) { return r.json(); })
+    .then(function (users) {
+      _clientsLoaded = true;
+      renderClients(users);
+    })
+    .catch(function () {
+      document.getElementById('clients-container').innerHTML =
+        '<div class="loading">Erreur de chargement.</div>';
+    });
+}
+
+function deleteUser(id, name) {
+  if (!confirm('Supprimer le compte de "' + name + '" ? Cette action est irréversible.')) return;
+  var token = localStorage.getItem('lid_token');
+  fetch('/api/admin/users/' + id, {
+    method: 'DELETE',
+    headers: { 'Authorization': 'Bearer ' + token }
+  })
+  .then(function (r) { return r.json(); })
+  .then(function () {
+    _clientsLoaded = false;
+    loadClients();
+  });
+}
+
+function renderClients(users) {
+  var container = document.getElementById('clients-container');
+  if (!users.length) {
+    container.innerHTML = '<div class="loading">Aucun client inscrit pour le moment.</div>';
+    return;
+  }
+  var html = '<div class="clients-header">' +
+    '<span class="clients-count">' + users.length + '</span>' +
+    '<span class="clients-label">client' + (users.length > 1 ? 's' : '') + ' inscrit' + (users.length > 1 ? 's' : '') + '</span>' +
+    '</div>';
+
+  users.forEach(function (u) {
+    var tools = Object.keys(TOOL_LABELS);
+    var progHtml = '';
+    tools.forEach(function (tid) {
+      var data = u.progress && u.progress[tid];
+      if (!data) return;
+      var pct = getToolPct(tid, data);
+      if (pct === null) return;
+      progHtml +=
+        '<div class="cr-prog-item">' +
+          '<span class="cr-prog-name">' + TOOL_LABELS[tid] + '</span>' +
+          '<div class="cr-bar"><div class="cr-fill" style="width:' + pct + '%"></div></div>' +
+          '<span class="cr-pct">' + pct + '%</span>' +
+        '</div>';
+    });
+
+    var createdAt = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    html +=
+      '<div class="client-row">' +
+        '<div class="cr-top">' +
+          '<span class="cr-name">' + u.username + '</span>' +
+          '<span class="cr-date">' + (createdAt ? 'Inscrit le ' + createdAt : '') + '</span>' +
+          '<button class="cr-delete" onclick="deleteUser(\'' + u.id + '\',\'' + u.username.replace(/'/g, "\\'") + '\')">Supprimer</button>' +
+        '</div>' +
+        (progHtml ? '<div class="cr-progress">' + progHtml + '</div>' : '<div style="margin-top:8px;font-family:\'Jost\',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);font-style:italic;">Aucune progression enregistrée</div>') +
+      '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ── Documents ─────────────────────────────────────────────────────────────────
+var DOCS = [
+  { file: 'L6_onboarding.docx',                  name: 'Onboarding Client',             label: 'L6 · Document Word' },
+  { file: 'T1_prompt_calendrier_contenu.docx',    name: 'Prompt Calendrier de Contenu',  label: 'T1 · Document Word' },
+  { file: 'PROMPT_regenerer_hooks.docx',          name: 'Prompt Régénérer Hooks',        label: 'Ressource · Document Word' },
+  { file: 'carousels_semaine.docx',               name: 'Carousels de la Semaine',       label: 'Contenu · Document Word' },
+  { file: 'contenus_miroir_semaine.docx',         name: 'Contenus Miroir Semaine',       label: 'Contenu · Document Word' },
+  { file: 'scripts_facecam_semaine.docx',         name: 'Scripts Facecam Semaine',       label: 'Contenu · Document Word' }
+];
+
+function renderDocs() {
+  var token = localStorage.getItem('lid_token');
+  var list = document.getElementById('docs-list');
+  list.innerHTML = DOCS.map(function (d) {
+    return '<div class="doc-row">' +
+      '<div class="doc-icon">📄</div>' +
+      '<div class="doc-body">' +
+        '<div class="doc-name">' + d.name + '</div>' +
+        '<div class="doc-type">' + d.label + '</div>' +
+      '</div>' +
+      '<a class="doc-dl" href="/admin-docs/' + d.file + '" download ' +
+        'onclick="this.href=addToken(this.href,\'' + d.file + '\')">Télécharger</a>' +
+    '</div>';
+  }).join('');
+}
+
+function addToken(href, file) {
+  var token = localStorage.getItem('lid_token');
+  return '/admin-docs/' + file + '?token=' + encodeURIComponent(token);
+}
+</script>
+</body>
+</html>

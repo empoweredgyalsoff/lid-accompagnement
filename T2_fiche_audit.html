@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LID — Fiche audit de profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f2ede4;--sand:#e8dfd0;--kraft:#c9a96e;--kraft-dark:#8b6914;--kraft-deep:#5c4510;--brown:#3d2b0e;--warm-white:#faf8f4;--text:#2c1f0a;--text-muted:#8b7355;--border:rgba(139,105,20,0.18);}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);font-weight:300;min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:760px;margin:0 auto;padding:0 0 3rem;}
+
+.header{background:var(--kraft-deep);padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.5rem;border-radius:2px;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,transparent 60%);}
+.header-eye{font-family:'Jost',sans-serif;font-weight:200;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--kraft);margin-bottom:4px;position:relative;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--warm-white);font-style:italic;position:relative;}
+.header-sub{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--kraft);margin-top:6px;position:relative;}
+.header-meta{display:flex;gap:12px;margin-top:14px;position:relative;flex-wrap:wrap;}
+.meta-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px;}
+.meta-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.18em;text-transform:uppercase;color:var(--kraft);}
+.meta-input{background:transparent;border:none;border-bottom:1px solid rgba(201,169,110,0.4);font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--warm-white);outline:none;padding:2px 0;}
+.meta-input::placeholder{color:rgba(250,248,244,0.35);}
+
+/* Score global */
+.score-bar{background:var(--warm-white);border:1px solid var(--border);border-radius:2px;padding:14px 16px;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.score-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);}
+.score-value{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--brown);}
+.score-detail{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);}
+
+/* Sections */
+.section{margin-bottom:1.25rem;}
+.section-header{background:var(--sand);border-radius:2px;padding:10px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.section-num{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--kraft-dark);line-height:1;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--brown);}
+
+/* Critère */
+.critere{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;margin-bottom:6px;}
+.critere-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.critere-label{font-family:'Jost',sans-serif;font-size:12px;font-weight:400;color:var(--brown);flex:1;line-height:1.5;}
+.critere-hint{font-family:'Jost',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);margin-top:3px;line-height:1.5;}
+
+/* Éval rapide */
+.eval-wrap{display:flex;gap:5px;flex-shrink:0;}
+.eval-btn{width:32px;height:32px;border:1px solid var(--border);border-radius:1px;background:transparent;font-family:'Jost',sans-serif;font-size:11px;font-weight:400;color:var(--text-muted);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+.eval-btn:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.eval-btn.selected-1{background:#e8f0eb;border-color:#4a7c59;color:#4a7c59;}
+.eval-btn.selected-2{background:#f0e8d8;border-color:#8b6914;color:#8b6914;}
+.eval-btn.selected-3{background:#f0e0d0;border-color:#8b4a1e;color:#8b4a1e;}
+
+/* Zone commentaire */
+.comment-wrap{margin-top:8px;}
+.comment-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+textarea.comment{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text);outline:none;resize:vertical;transition:border-color 0.2s;line-height:1.6;}
+textarea.comment:focus{border-color:var(--kraft);}
+textarea.comment::placeholder{color:var(--text-muted);font-style:italic;}
+
+/* Points forts / axes */
+.synthesis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem;}
+.synth-card{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;}
+.synth-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--kraft-dark);margin-bottom:8px;}
+textarea.synth{width:100%;min-height:100px;padding:8px 10px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Jost',sans-serif;font-size:12px;font-weight:300;color:var(--text);outline:none;resize:vertical;transition:border-color 0.2s;line-height:1.6;}
+textarea.synth:focus{border-color:var(--kraft);}
+textarea.synth::placeholder{color:var(--text-muted);font-style:italic;}
+
+/* Message final */
+.message-wrap{border:1px solid var(--border);border-radius:2px;background:var(--warm-white);padding:14px 16px;margin-bottom:1.25rem;}
+.message-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--kraft-dark);margin-bottom:8px;}
+textarea.message{width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Jost',sans-serif;font-size:13px;font-weight:300;color:var(--text);outline:none;resize:vertical;transition:border-color 0.2s;line-height:1.7;}
+textarea.message:focus{border-color:var(--kraft);}
+textarea.message::placeholder{color:var(--text-muted);font-style:italic;}
+
+/* Boutons */
+.btn-row{display:flex;gap:8px;}
+.btn-save{flex:1;padding:12px;background:var(--kraft-deep);border:none;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--warm-white);cursor:pointer;transition:background 0.2s;}
+.btn-save:hover{background:var(--kraft-dark);}
+.btn-export{padding:12px 20px;border:1px solid var(--border);border-radius:2px;background:transparent;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.btn-export:hover{border-color:var(--kraft);color:var(--kraft-dark);}
+.save-confirm{display:none;text-align:center;font-family:'Jost',sans-serif;font-size:11px;color:var(--kraft-dark);margin-top:8px;font-style:italic;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <div class="header-eye">L'Indépendance Digitale · Usage interne</div>
+  <div class="header-title">Fiche audit de profil</div>
+  <div class="header-sub">À remplir puis à envoyer à l'élève · Semaine 6</div>
+  <div class="header-meta">
+    <div class="meta-field">
+      <span class="meta-label">Prénom de l'élève</span>
+      <input class="meta-input" id="meta-prenom" type="text" placeholder="ex : Sofia">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Plateforme principale</span>
+      <input class="meta-input" id="meta-plateforme" type="text" placeholder="ex : TikTok / Instagram">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Niche</span>
+      <input class="meta-input" id="meta-niche" type="text" placeholder="ex : parenting bienveillant">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Date de l'audit</span>
+      <input class="meta-input" id="meta-date" type="text" placeholder="ex : 15 avril 2026">
+    </div>
+  </div>
+</div>
+
+<!-- Score global -->
+<div class="score-bar">
+  <div>
+    <div class="score-label">Score global</div>
+    <div class="score-detail" id="score-detail">Remplis les évaluations pour voir le score</div>
+  </div>
+  <div class="score-value" id="score-value">—</div>
+</div>
+
+<!-- SECTION 1 : Identité & image -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title">Identité & image</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Photo de profil</div>
+        <div class="critere-hint">Qualité, clarté du visage, cohérence avec la niche, mémorable au premier coup d'œil</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'photo','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'photo','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'photo','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Photo claire et souriante, bonne lumière — penser à mettre en avant la niche dans le prochain post épinglé"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Bio / description du profil</div>
+        <div class="critere-hint">Clarté du positionnement, cible identifiable, appel à l'action, lien en bio</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'bio','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'bio','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'bio','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bio trop vague — on ne voit pas clairement à qui elle s'adresse. Suggérer d'ajouter 'pour les mamans qui...'"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Identité visuelle & cohérence</div>
+        <div class="critere-hint">Palette de couleurs, ambiance, charte graphique, reconnaissance instantanée au scroll</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'visuel','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'visuel','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'visuel','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bonne cohérence visuelle sur les vidéos facecam, mais les vidéos courtes ont des styles très différents — harmoniser"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2 : Niche & positionnement -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title">Niche & positionnement</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Clarté de la niche</div>
+        <div class="critere-hint">En voyant le profil 5 secondes, comprend-on immédiatement de quoi il parle et pour qui ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'niche','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'niche','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'niche','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : La niche est claire sur les vidéos mais la bio ne la mentionne pas — manque de cohérence"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Cohérence du contenu avec la niche</div>
+        <div class="critere-hint">Tous les posts sont-ils alignés avec le positionnement choisi ? Y a-t-il des contenus hors-sujet ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'coherence','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'coherence','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'coherence','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : 2 vidéos sur 10 sont complètement hors niche — elles brouillent le message. Les retirer ou les archiver"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Différenciation / unicité</div>
+        <div class="critere-hint">Ce profil a-t-il quelque chose que les autres dans la même niche n'ont pas ? Est-ce qu'on la reconnaîtrait parmi 10 autres ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'diff','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'diff','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'diff','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Son vécu personnel ressort bien — c'est son vrai différenciateur. Insister dessus dans les prochains contenus"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3 : Contenu & qualité -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title">Contenu & qualité</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Qualité des accroches (hooks)</div>
+        <div class="critere-hint">Les 3 premières secondes donnent-elles envie de regarder ? Le texte à l'écran arrête-t-il le scroll ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'hooks','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'hooks','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'hooks','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Les hooks facecam sont bons, mais les hooks vidéo courte sont trop longs — viser 5-7 mots max"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Qualité technique des vidéos</div>
+        <div class="critere-hint">Lumière, cadrage, son, stabilité, sous-titres. La vidéo est-elle agréable à regarder ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'qualite','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'qualite','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'qualite','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bon cadrage, son correct. Lumière à améliorer sur certaines vidéos — filmer face à une fenêtre plutôt que dos"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Storytelling & connexion émotionnelle</div>
+        <div class="critere-hint">Les contenus créent-ils de la proximité ? L'audience se reconnaît-elle ? Y a-t-il des moments de vulnérabilité ou d'authenticité ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'story','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'story','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'story','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bonne authenticité dans les facecam — continuer dans cette direction. Manque encore de contenu 'connexion' sur les 10 posts analysés"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Ton & style de communication</div>
+        <div class="critere-hint">Le ton est-il cohérent avec la fiche niche ? Sonne-t-il naturel, pas forcé ? Est-il reconnaissable d'un contenu à l'autre ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'ton','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'ton','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'ton','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Ton doux et bienveillant bien présent — cohérent avec son positionnement. Quelques vidéos sonnent plus 'récitées' que naturelles"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Variété des formats</div>
+        <div class="critere-hint">Mix entre vidéos courtes, facecam, carrousels ? Ou toujours le même format ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'formats','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'formats','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'formats','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Uniquement des facecam pour l'instant — tester les vidéos courtes avec texte à l'écran pour varier et toucher plus de monde"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4 : Régularité & engagement -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title">Régularité & engagement</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Fréquence & régularité de publication</div>
+        <div class="critere-hint">Publie-t-elle régulièrement ? Y a-t-il des trous ? La cadence est-elle tenable sur le long terme ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'frequence','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'frequence','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'frequence','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : 2-3 posts par semaine bien respectés — bonne régularité. Trou de 5 jours la semaine dernière à surveiller"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Taux d'engagement</div>
+        <div class="critere-hint">Commentaires, partages, sauvegardes. L'audience réagit-elle ? Y a-t-il des conversations dans les commentaires ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'engagement','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'engagement','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'engagement','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bon taux de sauvegardes (bon signe). Peu de commentaires — poser des questions en fin de vidéo pour stimuler les réactions"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Réponses aux commentaires</div>
+        <div class="critere-hint">Répond-elle à sa communauté ? Ces échanges renforcent-ils la connexion ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'reponses','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'reponses','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'reponses','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Répond à la plupart des commentaires — très bien. Réponses courtes, pourraient être plus personnalisées"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5 : Vente & tunnel -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title">Vente & tunnel</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Appels à l'action dans les contenus</div>
+        <div class="critere-hint">Y a-t-il des CTA clairs ? Sont-ils naturels ou forcés ? Fréquence adaptée ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'cta','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'cta','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'cta','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Peu de CTA pour l'instant — intégrer 1 post de vente sur 3 dès maintenant, de façon naturelle"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Lien en bio & boutique</div>
+        <div class="critere-hint">Le lien est-il visible ? La boutique est-elle bien présentée, claire, engageante ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'boutique','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'boutique','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'boutique','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Lien présent mais la boutique manque d'une accroche forte en page d'accueil — revoir le titre de la page de vente"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Cohérence entre contenu & offre</div>
+        <div class="critere-hint">Le contenu prépare-t-il naturellement à l'achat ? Y a-t-il un fil logique entre ce qu'elle publie et ce qu'elle vend ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'coherencevente','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'coherencevente','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'coherencevente','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bonne cohérence entre la niche et l'offre — le contenu éduque naturellement vers l'achat. Continuer dans cette direction"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6 : Visibilité & SEO -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title">Visibilité & SEO</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Hashtags & mots-clés SEO</div>
+        <div class="critere-hint">Hashtags pertinents, variés, cohérents avec la niche ? Mix large et niche ? Mots-clés de la niche présents dans la bio, les captions, les textes à l'écran ? Le contenu est-il trouvable par recherche ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'hashtags','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'hashtags','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'hashtags','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Toujours les mêmes hashtags, peu de mots-clés niche dans les captions — diversifier et intégrer des termes comme 'revenus digitaux', 'liberté financière' naturellement"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Captions / descriptions</div>
+        <div class="critere-hint">Y a-t-il une vraie valeur dans le texte sous la vidéo ? Ou juste "lien en bio" ? Les captions prolongent-elles le contenu ou l'ignorent-elles ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'captions','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'captions','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'captions','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Captions très courtes ou absentes — une caption bien rédigée booste l'engagement et le SEO. Ajouter une phrase d'accroche + un CTA systématiquement"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7 : Page de vente -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-title">Page de vente</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Titre & accroche</div>
+        <div class="critere-hint">Le titre donne-t-il envie de lire ? L'accroche parle-t-elle directement à la cible ? Quelqu'un qui tombe dessus sans connaître la créatrice aurait-il envie de continuer ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'pvtitre','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'pvtitre','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'pvtitre','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Titre trop générique — ne reflète pas la transformation promise. Retravailler en partant du résultat concret que l'élève obtient"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Bullet points / bénéfices</div>
+        <div class="critere-hint">Les bénéfices sont-ils concrets et parlants ? Ou trop vagues ? Parlent-ils de résultats ou de fonctionnalités ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'pvbullets','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'pvbullets','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'pvbullets','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Bons bénéfices mais trop orientés 'modules' — reformuler en termes de transformation concrète pour la cliente"></textarea>
+    </div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Preuve sociale</div>
+        <div class="critere-hint">Y a-t-il des témoignages, captures de résultats, avis clients ? La preuve sociale est souvent ce qui fait basculer l'achat.</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'preuve','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'preuve','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'preuve','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Pas encore de témoignages — dès les premiers retours clients, les intégrer en priorité sur la page de vente"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8 : Stratégie globale -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-title">Stratégie globale</div>
+  </div>
+
+  <div class="critere">
+    <div class="critere-top">
+      <div>
+        <div class="critere-label">Parcours client</div>
+        <div class="critere-hint">Un inconnu qui découvre le profil peut-il naturellement glisser de l'abonnement vers l'achat ? Le chemin est-il fluide et logique ? Bio → contenu → niche → tunnel → offre : est-ce que ça s'enchaîne bien ?</div>
+      </div>
+      <div class="eval-wrap">
+        <button class="eval-btn" onclick="setEval(this,'parcours','✓')" title="OK">✓</button>
+        <button class="eval-btn" onclick="setEval(this,'parcours','~')" title="À améliorer">~</button>
+        <button class="eval-btn" onclick="setEval(this,'parcours','✗')" title="À revoir">✗</button>
+      </div>
+    </div>
+    <div class="comment-wrap">
+      <div class="comment-label">Commentaire</div>
+      <textarea class="comment" placeholder="ex : Le parcours est un peu abrupt — manque de contenu 'éducation à l'achat' entre les vidéos de valeur et les posts de vente"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SYNTHÈSE -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <div class="section-title">Synthèse à envoyer à l'élève</div>
+  </div>
+
+  <div class="synthesis">
+    <div class="synth-card">
+      <div class="synth-label">Points forts ✓</div>
+      <textarea class="synth" placeholder="Ce qui fonctionne bien, ce qu'elle doit continuer à faire..."></textarea>
+    </div>
+    <div class="synth-card">
+      <div class="synth-label">Axes d'amélioration →</div>
+      <textarea class="synth" placeholder="Ce qui est à travailler, les priorités pour les prochaines semaines..."></textarea>
+    </div>
+  </div>
+
+  <div class="message-wrap">
+    <div class="message-label">Message personnalisé à envoyer sur Telegram</div>
+    <textarea class="message" placeholder="Rédige ici le message complet à copier-coller sur Telegram — ton chaleureux, bienveillant, avec les points forts en premier puis les axes d'amélioration concrets..."></textarea>
+  </div>
+</div>
+
+<!-- Boutons -->
+<div class="btn-row">
+  <button class="btn-save" onclick="saveAudit()">Enregistrer l'audit</button>
+  <button class="btn-export" onclick="exportAudit()">Exporter le résumé</button>
+</div>
+<div class="save-confirm" id="save-confirm">✓ Audit enregistré !</div>
+
+</div>
+
+<script>
+const evals = {};
+
+function setEval(btn, key, val) {
+  // Retirer la sélection des autres boutons du même groupe
+  const wrap = btn.closest('.eval-wrap');
+  wrap.querySelectorAll('.eval-btn').forEach(b => {
+    b.classList.remove('selected-1','selected-2','selected-3');
+  });
+  // Appliquer la classe selon la valeur
+  const cls = val === '✓' ? 'selected-1' : val === '~' ? 'selected-2' : 'selected-3';
+  btn.classList.add(cls);
+  evals[key] = val;
+  updateScore();
+}
+
+function updateScore() {
+  const vals = Object.values(evals);
+  if (vals.length === 0) return;
+  const ok = vals.filter(v => v === '✓').length;
+  const mid = vals.filter(v => v === '~').length;
+  const bad = vals.filter(v => v === '✗').length;
+  const total = vals.length;
+  const score = Math.round((ok * 2 + mid * 1) / (total * 2) * 100);
+  document.getElementById('score-value').textContent = score + '%';
+  document.getElementById('score-detail').textContent =
+    ok + ' OK · ' + mid + ' à améliorer · ' + bad + ' à revoir · ' + (22 - total) + ' non évalués';
+}
+
+function saveAudit() {
+  const c = document.getElementById('save-confirm');
+  c.style.display = 'block';
+  setTimeout(() => c.style.display = 'none', 2500);
+}
+
+function exportAudit() {
+  const prenom = document.getElementById('meta-prenom').value || 'Élève';
+  const plateforme = document.getElementById('meta-plateforme').value || '—';
+  const niche = document.getElementById('meta-niche').value || '—';
+  const date = document.getElementById('meta-date').value || '—';
+  const score = document.getElementById('score-value').textContent;
+
+  let txt = `AUDIT DE PROFIL — ${prenom.toUpperCase()}\n`;
+  txt += `Plateforme : ${plateforme} · Niche : ${niche} · Date : ${date}\n`;
+  txt += `Score global : ${score}\n\n`;
+
+  // Évaluations
+  txt += '── ÉVALUATIONS ──\n';
+  const labels = {
+    photo:'Photo de profil', bio:'Bio / description', visuel:'Identité visuelle',
+    niche:'Clarté de la niche', coherence:'Cohérence contenu/niche', diff:'Différenciation',
+    hooks:'Qualité des hooks', qualite:'Qualité technique vidéos', story:'Storytelling',
+    ton:'Ton & style', formats:'Variété des formats',
+    frequence:'Fréquence de publication', engagement:'Taux d\'engagement', reponses:'Réponses aux commentaires',
+    cta:'Appels à l\'action', boutique:'Lien & boutique', coherencevente:'Cohérence contenu/offre',
+    hashtags:'Hashtags & mots-clés SEO', captions:'Captions / descriptions',
+    pvtitre:'Page de vente — titre & accroche', pvbullets:'Page de vente — bullet points', preuve:'Preuve sociale',
+    parcours:'Parcours client'
+  };
+  Object.entries(evals).forEach(([k,v]) => {
+    if(labels[k]) txt += `${labels[k]} : ${v}\n`;
+  });
+
+  // Commentaires
+  txt += '\n── COMMENTAIRES ──\n';
+  document.querySelectorAll('textarea.comment').forEach(ta => {
+    const label = ta.closest('.critere').querySelector('.critere-label').textContent;
+    if(ta.value.trim()) txt += `${label}\n→ ${ta.value.trim()}\n\n`;
+  });
+
+  // Synthèse
+  const synths = document.querySelectorAll('textarea.synth');
+  if(synths[0]?.value.trim()) txt += `── POINTS FORTS ──\n${synths[0].value.trim()}\n\n`;
+  if(synths[1]?.value.trim()) txt += `── AXES D'AMÉLIORATION ──\n${synths[1].value.trim()}\n\n`;
+
+  // Message
+  const msg = document.querySelector('textarea.message');
+  if(msg?.value.trim()) txt += `── MESSAGE TELEGRAM ──\n${msg.value.trim()}\n`;
+
+  navigator.clipboard.writeText(txt).then(() => {
+    const c = document.getElementById('save-confirm');
+    c.textContent = '✓ Résumé copié dans le presse-papiers !';
+    c.style.display = 'block';
+    setTimeout(() => { c.style.display = 'none'; c.textContent = '✓ Audit enregistré !'; }, 3000);
+  });
+}
+</script>
+<script src="/auth.js"></script>
+<script>
+LID.init(null, { adminOnly: true });
+</script>
+</body>
+</html>
