@@ -322,6 +322,22 @@ app.post('/api/progress/:page', requireAuth, async (req, res) => {
   catch { res.status(500).json({ error: 'Erreur serveur' }); }
 });
 
+// ── Lecture document admin (DOCX → HTML) ─────────────────────────────────────
+
+app.get('/api/admin/docs/:filename', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const allowed = /^[a-zA-Z0-9_\-]+\.docx$/.test(req.params.filename);
+    if (!allowed) return res.status(400).json({ error: 'Nom de fichier invalide' });
+    const filePath = path.join(__dirname, 'admin-docs', req.params.filename);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Fichier introuvable' });
+    const mammoth = require('mammoth');
+    const result  = await mammoth.convertToHtml({ path: filePath });
+    res.json({ html: result.value });
+  } catch {
+    res.status(500).json({ error: 'Erreur de conversion' });
+  }
+});
+
 // ── Démarrage ─────────────────────────────────────────────────────────────────
 
 initDB().then(() => {

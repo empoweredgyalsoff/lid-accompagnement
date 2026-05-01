@@ -61,19 +61,35 @@ body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);fon
 .cr-bar{flex:1;height:2px;background:var(--border);border-radius:1px;overflow:hidden;}
 .cr-fill{height:100%;background:var(--kraft);border-radius:1px;}
 .cr-pct{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;color:var(--text-muted);width:28px;text-align:right;flex-shrink:0;}
-.cr-toggle{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.1em;color:rgba(139,105,20,0.6);cursor:pointer;margin-top:6px;display:inline-block;}
-.cr-toggle:hover{color:var(--kraft-dark);}
 
-/* Documents */
-.docs-grid{display:flex;flex-direction:column;gap:6px;}
-.doc-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);transition:all 0.2s;}
-.doc-row:hover{border-color:rgba(139,105,20,0.35);}
-.doc-icon{font-size:18px;flex-shrink:0;opacity:0.7;}
+/* Documents — liste */
+.docs-list{display:flex;flex-direction:column;gap:6px;}
+.doc-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:2px;background:var(--warm-white);cursor:pointer;transition:all 0.2s;}
+.doc-row:hover{border-color:rgba(139,105,20,0.35);background:var(--cream);}
+.doc-row.open{border-color:var(--kraft);background:var(--cream);}
+.doc-icon{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--sand);flex-shrink:0;width:30px;text-align:center;}
 .doc-body{flex:1;}
 .doc-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--brown);}
-.doc-type{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-top:2px;}
-.doc-dl{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;color:var(--kraft-dark);text-decoration:none;border:1px solid rgba(139,105,20,0.3);border-radius:1px;padding:5px 12px;transition:all 0.2s;}
-.doc-dl:hover{background:var(--kraft);color:var(--brown);}
+.doc-row:hover .doc-name,.doc-row.open .doc-name{color:var(--kraft-dark);}
+.doc-label{font-family:'Jost',sans-serif;font-size:9px;font-weight:300;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-top:2px;}
+.doc-chevron{font-size:11px;color:var(--text-muted);transition:transform 0.2s;flex-shrink:0;}
+.doc-row.open .doc-chevron{transform:rotate(90deg);color:var(--kraft-dark);}
+
+/* Documents — lecteur inline */
+.doc-reader{display:none;border:1px solid var(--border);border-top:none;border-radius:0 0 2px 2px;background:var(--warm-white);padding:1.5rem 1.75rem 1.75rem;margin-bottom:6px;margin-top:-6px;}
+.doc-reader.open{display:block;}
+.doc-reader-inner{font-family:'Jost',sans-serif;font-size:13px;font-weight:300;line-height:1.75;color:var(--text);max-width:680px;}
+.doc-reader-inner h1{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--brown);margin:1.2em 0 0.5em;}
+.doc-reader-inner h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;color:var(--brown);margin:1em 0 0.4em;}
+.doc-reader-inner h3{font-family:'Jost',sans-serif;font-size:11px;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;color:var(--kraft-dark);margin:1em 0 0.4em;}
+.doc-reader-inner p{margin:0.5em 0;}
+.doc-reader-inner ul,.doc-reader-inner ol{padding-left:1.4em;margin:0.5em 0;}
+.doc-reader-inner li{margin:0.25em 0;}
+.doc-reader-inner strong{font-weight:500;color:var(--brown);}
+.doc-reader-inner table{width:100%;border-collapse:collapse;margin:0.75em 0;font-size:12px;}
+.doc-reader-inner td,.doc-reader-inner th{border:1px solid var(--border);padding:6px 10px;text-align:left;}
+.doc-reader-inner th{background:var(--sand);font-weight:400;letter-spacing:0.05em;}
+.doc-reader-loading{font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);font-style:italic;padding:0.5rem 0;}
 
 /* Loading / empty */
 .loading{text-align:center;padding:2rem;font-family:'Jost',sans-serif;font-size:11px;font-weight:200;color:var(--text-muted);font-style:italic;}
@@ -124,7 +140,7 @@ body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);fon
 
 <!-- Panel : Documents -->
 <div class="panel" id="panel-documents">
-  <div class="docs-grid" id="docs-list"></div>
+  <div id="docs-list" class="docs-list"></div>
 </div>
 
 </div>
@@ -143,63 +159,36 @@ document.querySelectorAll('.tab').forEach(function (tab) {
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
     tab.classList.add('active');
-    var id = 'panel-' + tab.dataset.tab;
-    document.getElementById(id).classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
     if (tab.dataset.tab === 'clients') loadClients();
   });
 });
 
 // ── Clients ──────────────────────────────────────────────────────────────────
 var TOOL_LABELS = {
-  L1_planning_7j:     'Planning 7 jours',
-  L1_planning_3week:  'Planning 3 semaines',
-  L1_planning_5week:  'Planning 5 semaines',
-  L3_fiche_niche:     'Fiche Niche',
-  L3_tunnel_vente:    'Tunnel de Vente',
-  L4_50_hooks:        '50 Hooks',
-  L5_tableau_kpi:     'Tableau KPI'
+  L1_planning_7j:    'Planning 7 jours',
+  L1_planning_3week: 'Planning 3 semaines',
+  L1_planning_5week: 'Planning 5 semaines',
+  L3_fiche_niche:    'Fiche Niche',
+  L3_tunnel_vente:   'Tunnel de Vente',
+  L4_50_hooks:       '50 Hooks',
+  L5_tableau_kpi:    'Tableau KPI'
 };
-
-var TOOL_MAX = {
-  L1_planning_7j: 7,
-  L1_planning_3week: 21,
-  L1_planning_5week: 25,
-  L3_fiche_niche: 6,
-  L3_tunnel_vente: 4
-};
+var TOOL_MAX = { L1_planning_7j:7, L1_planning_3week:21, L1_planning_5week:25, L3_fiche_niche:6, L3_tunnel_vente:4 };
 
 function getToolPct(id, data) {
   if (!data) return null;
-  if (id === 'L1_planning_7j') {
-    if (!data.checked) return 0;
-    return Math.round(data.checked.filter(Boolean).length / 7 * 100);
-  }
+  if (id === 'L1_planning_7j') return data.checked ? Math.round(data.checked.filter(Boolean).length / 7 * 100) : 0;
   if (id === 'L1_planning_3week' || id === 'L1_planning_5week') {
     if (!data.checked) return 0;
-    var max = TOOL_MAX[id];
-    var done = Object.values(data.checked).filter(Boolean).length;
-    return Math.round(done / max * 100);
+    return Math.round(Object.values(data.checked).filter(Boolean).length / TOOL_MAX[id] * 100);
   }
   if (id === 'L3_fiche_niche' || id === 'L3_tunnel_vente') {
     if (!data.step || data.step <= 1) return 0;
     return Math.min(Math.round((data.step - 1) / TOOL_MAX[id] * 100), 100);
   }
-  if (id === 'L5_tableau_kpi') return null;
   if (id === 'L4_50_hooks') return 100;
   return null;
-}
-
-function timeAgo(iso) {
-  if (!iso) return '';
-  var diff = Date.now() - new Date(iso).getTime();
-  var m = Math.floor(diff / 60000);
-  if (m < 1)  return 'à l\'instant';
-  if (m < 60) return 'il y a ' + m + ' min';
-  var h = Math.floor(m / 60);
-  if (h < 24) return 'il y a ' + h + 'h';
-  var d = Math.floor(h / 24);
-  if (d < 7)  return 'il y a ' + d + 'j';
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 }
 
 var _clientsLoaded = false;
@@ -208,101 +197,107 @@ function loadClients() {
   var token = localStorage.getItem('lid_token');
   fetch('/api/admin/users', { headers: { 'Authorization': 'Bearer ' + token } })
     .then(function (r) { return r.json(); })
-    .then(function (users) {
-      _clientsLoaded = true;
-      renderClients(users);
-    })
+    .then(function (users) { _clientsLoaded = true; renderClients(users); })
     .catch(function () {
-      document.getElementById('clients-container').innerHTML =
-        '<div class="loading">Erreur de chargement.</div>';
+      document.getElementById('clients-container').innerHTML = '<div class="loading">Erreur de chargement.</div>';
     });
 }
 
 function deleteUser(id, name) {
   if (!confirm('Supprimer le compte de "' + name + '" ? Cette action est irréversible.')) return;
   var token = localStorage.getItem('lid_token');
-  fetch('/api/admin/users/' + id, {
-    method: 'DELETE',
-    headers: { 'Authorization': 'Bearer ' + token }
-  })
-  .then(function (r) { return r.json(); })
-  .then(function () {
-    _clientsLoaded = false;
-    loadClients();
-  });
+  fetch('/api/admin/users/' + id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function () { _clientsLoaded = false; loadClients(); });
 }
 
 function renderClients(users) {
-  var container = document.getElementById('clients-container');
-  if (!users.length) {
-    container.innerHTML = '<div class="loading">Aucun client inscrit pour le moment.</div>';
-    return;
-  }
-  var html = '<div class="clients-header">' +
-    '<span class="clients-count">' + users.length + '</span>' +
-    '<span class="clients-label">client' + (users.length > 1 ? 's' : '') + ' inscrit' + (users.length > 1 ? 's' : '') + '</span>' +
-    '</div>';
-
+  var c = document.getElementById('clients-container');
+  if (!users.length) { c.innerHTML = '<div class="loading">Aucun client inscrit.</div>'; return; }
+  var html = '<div class="clients-header"><span class="clients-count">' + users.length +
+    '</span><span class="clients-label">client' + (users.length > 1 ? 's' : '') + ' inscrit' + (users.length > 1 ? 's' : '') + '</span></div>';
   users.forEach(function (u) {
-    var tools = Object.keys(TOOL_LABELS);
     var progHtml = '';
-    tools.forEach(function (tid) {
+    Object.keys(TOOL_LABELS).forEach(function (tid) {
       var data = u.progress && u.progress[tid];
       if (!data) return;
       var pct = getToolPct(tid, data);
       if (pct === null) return;
-      progHtml +=
-        '<div class="cr-prog-item">' +
-          '<span class="cr-prog-name">' + TOOL_LABELS[tid] + '</span>' +
-          '<div class="cr-bar"><div class="cr-fill" style="width:' + pct + '%"></div></div>' +
-          '<span class="cr-pct">' + pct + '%</span>' +
-        '</div>';
+      progHtml += '<div class="cr-prog-item"><span class="cr-prog-name">' + TOOL_LABELS[tid] + '</span>' +
+        '<div class="cr-bar"><div class="cr-fill" style="width:' + pct + '%"></div></div>' +
+        '<span class="cr-pct">' + pct + '%</span></div>';
     });
-
-    var createdAt = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    html +=
-      '<div class="client-row">' +
-        '<div class="cr-top">' +
-          '<span class="cr-name">' + u.username + '</span>' +
-          '<span class="cr-date">' + (createdAt ? 'Inscrit le ' + createdAt : '') + '</span>' +
-          '<button class="cr-delete" onclick="deleteUser(\'' + u.id + '\',\'' + u.username.replace(/'/g, "\\'") + '\')">Supprimer</button>' +
-        '</div>' +
-        (progHtml ? '<div class="cr-progress">' + progHtml + '</div>' : '<div style="margin-top:8px;font-family:\'Jost\',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);font-style:italic;">Aucune progression enregistrée</div>') +
-      '</div>';
+    var d = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' }) : '';
+    html += '<div class="client-row"><div class="cr-top">' +
+      '<span class="cr-name">' + u.username + '</span>' +
+      '<span class="cr-date">' + (d ? 'Inscrit le ' + d : '') + '</span>' +
+      '<button class="cr-delete" onclick="deleteUser(\'' + u.id + '\',\'' + u.username.replace(/'/g,"\\'") + '\')">Supprimer</button>' +
+      '</div>' + (progHtml
+        ? '<div class="cr-progress">' + progHtml + '</div>'
+        : '<div style="margin-top:8px;font-family:\'Jost\',sans-serif;font-size:10px;font-weight:200;color:var(--text-muted);font-style:italic;">Aucune progression enregistrée</div>'
+      ) + '</div>';
   });
-
-  container.innerHTML = html;
+  c.innerHTML = html;
 }
 
 // ── Documents ─────────────────────────────────────────────────────────────────
 var DOCS = [
-  { file: 'L6_onboarding.docx',                  name: 'Onboarding Client',             label: 'L6 · Document Word' },
-  { file: 'T1_prompt_calendrier_contenu.docx',    name: 'Prompt Calendrier de Contenu',  label: 'T1 · Document Word' },
-  { file: 'PROMPT_regenerer_hooks.docx',          name: 'Prompt Régénérer Hooks',        label: 'Ressource · Document Word' },
-  { file: 'carousels_semaine.docx',               name: 'Carousels de la Semaine',       label: 'Contenu · Document Word' },
-  { file: 'contenus_miroir_semaine.docx',         name: 'Contenus Miroir Semaine',       label: 'Contenu · Document Word' },
-  { file: 'scripts_facecam_semaine.docx',         name: 'Scripts Facecam Semaine',       label: 'Contenu · Document Word' }
+  { file: 'L6_onboarding.docx',               name: 'Onboarding Client',            label: 'L6 · Document' },
+  { file: 'T1_prompt_calendrier_contenu.docx', name: 'Prompt Calendrier de Contenu', label: 'T1 · Document' },
+  { file: 'PROMPT_regenerer_hooks.docx',       name: 'Prompt Régénérer Hooks',       label: 'Ressource · Document' },
+  { file: 'carousels_semaine.docx',            name: 'Carousels de la Semaine',      label: 'Contenu · Document' },
+  { file: 'contenus_miroir_semaine.docx',      name: 'Contenus Miroir Semaine',      label: 'Contenu · Document' },
+  { file: 'scripts_facecam_semaine.docx',      name: 'Scripts Facecam Semaine',      label: 'Contenu · Document' }
 ];
 
+var _docCache = {};
+
 function renderDocs() {
-  var token = localStorage.getItem('lid_token');
   var list = document.getElementById('docs-list');
-  list.innerHTML = DOCS.map(function (d) {
-    return '<div class="doc-row">' +
-      '<div class="doc-icon">📄</div>' +
-      '<div class="doc-body">' +
-        '<div class="doc-name">' + d.name + '</div>' +
-        '<div class="doc-type">' + d.label + '</div>' +
+  list.innerHTML = DOCS.map(function (d, i) {
+    return '<div class="doc-row" id="doc-row-' + i + '" onclick="toggleDoc(' + i + ')">' +
+        '<div class="doc-icon">◈</div>' +
+        '<div class="doc-body">' +
+          '<div class="doc-name">' + d.name + '</div>' +
+          '<div class="doc-label">' + d.label + '</div>' +
+        '</div>' +
+        '<div class="doc-chevron">›</div>' +
       '</div>' +
-      '<a class="doc-dl" href="/admin-docs/' + d.file + '" download ' +
-        'onclick="this.href=addToken(this.href,\'' + d.file + '\')">Télécharger</a>' +
-    '</div>';
+      '<div class="doc-reader" id="doc-reader-' + i + '">' +
+        '<div class="doc-reader-inner" id="doc-content-' + i + '">' +
+          '<div class="doc-reader-loading">Chargement…</div>' +
+        '</div>' +
+      '</div>';
   }).join('');
 }
 
-function addToken(href, file) {
+function toggleDoc(i) {
+  var row    = document.getElementById('doc-row-' + i);
+  var reader = document.getElementById('doc-reader-' + i);
+  var isOpen = reader.classList.contains('open');
+
+  // Ferme tous
+  document.querySelectorAll('.doc-reader.open').forEach(function (r) { r.classList.remove('open'); });
+  document.querySelectorAll('.doc-row.open').forEach(function (r) { r.classList.remove('open'); });
+
+  if (isOpen) return; // simple toggle si déjà ouvert
+
+  row.classList.add('open');
+  reader.classList.add('open');
+
+  if (_docCache[i]) return; // déjà chargé
+
   var token = localStorage.getItem('lid_token');
-  return '/admin-docs/' + file + '?token=' + encodeURIComponent(token);
+  fetch('/api/admin/docs/' + DOCS[i].file, {
+    headers: { 'Authorization': 'Bearer ' + token }
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    _docCache[i] = true;
+    document.getElementById('doc-content-' + i).innerHTML = d.html || '<em>Document vide</em>';
+  })
+  .catch(function () {
+    document.getElementById('doc-content-' + i).innerHTML = '<em>Erreur de chargement</em>';
+  });
 }
 </script>
 </body>
